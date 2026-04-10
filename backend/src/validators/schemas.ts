@@ -34,3 +34,13 @@ export const vehicleLocationSchema: ValidatorFn = (body: any) => {
   ["vehicleId", "deviceId", "time", "latitude", "longitude", "speed", "ignition"].forEach((f) => !has(body, f) && errors.push(`${f} is required`));
   return errors;
 };
+
+export const simMasterSchema: ValidatorFn = (body: any) => {
+  const errors: string[] = [];
+
+  if (!body?.simid) errors.push("simid is required");
+  if (!body?.simnumber) errors.push("simnumber is required");
+  if (!body?.operator) errors.push("operator is required");
+
+  return errors;
+};

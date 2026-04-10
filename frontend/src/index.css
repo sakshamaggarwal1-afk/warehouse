@@ -34,3 +34,25 @@ body {
   flex-direction: column;
   min-height: 100vh;
 }
+
+
+.MuiPickersDay-root {
+  color: black !important;
+}
+
+.MuiPickersCalendarHeader-label {
+  color: black !important;
+}
+
+.MuiDayCalendar-weekDayLabel {
+  color: black !important;
+}
+
+.MuiAutocomplete-paper {
+  background-color: #fff !important;
+  color: #000 !important;
+}
+
+.MuiAutocomplete-option {
+  color: #000 !important;
+}

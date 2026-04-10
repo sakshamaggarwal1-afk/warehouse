@@ -5,6 +5,7 @@ import userRoutes from "./routes/userRoutes";
 import vehicleRoutes from "./routes/vehicleRoutes";
 import vehicleLocationRoutes from "./routes/vehicleLocationRoutes";
 import deviceRoutes from "./routes/deviceRoutes";
+import simMasterRoutes from "./routes/simMasterRoutes";
 import { authMiddleware } from "./middleware/authMiddleware";
 import { errorMiddleware } from "./middleware/errorMiddleware";
 import { loggingMiddleware } from "./middleware/loggingMiddleware";
@@ -28,6 +29,8 @@ app.use("/users", authMiddleware, userRoutes);
 app.use("/vehicles", authMiddleware, vehicleRoutes);
 app.use("/vehicle-locations", vehicleLocationRoutes);
 app.use("/devices", authMiddleware, deviceRoutes);
+
+app.use("/sims",authMiddleware,simMasterRoutes)
 app.use(errorMiddleware);
 
 export default app;
