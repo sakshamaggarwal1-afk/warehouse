@@ -109,11 +109,18 @@ const LiveMap: React.FC<{ markers: any[]; loading?: boolean }> = ({ markers, loa
         <LinearProgress sx={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000 }} />
       )}
       <MapContainer
-        center={[20.5937, 78.9629]}
-        zoom={5}
-        style={{ height: '100%', width: '100%' }}
-        zoomControl={true}
-      >
+  center={[22.9734, 78.6569]}
+  zoom={5}
+  minZoom={4}
+  maxZoom={18}
+  maxBounds={[
+    [6.5, 68.0],
+    [37.5, 97.5]
+  ]}
+  maxBoundsViscosity={1.0}
+  style={{ height: '100%', width: '100%' }}
+  zoomControl={true}
+>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -125,7 +132,7 @@ const LiveMap: React.FC<{ markers: any[]; loading?: boolean }> = ({ markers, loa
             icon={v.status === 'moving' ? movingIcon : stoppedIcon}
           >
             <Popup>
-              <Box sx={{ minWidth: 200, p: 0.5 }}>
+              <Box sx={{ minWidth: 200, p: 0.5 , color: 'black'}}>
                 <Typography variant="subtitle1" fontWeight="bold" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <DirectionsCarIcon fontSize="small" color="primary" />
                   {v.vehicleNumber}
@@ -144,11 +151,31 @@ const LiveMap: React.FC<{ markers: any[]; loading?: boolean }> = ({ markers, loa
                       Status: <strong style={{ color: v.status === 'moving' ? '#2e7d32' : '#d32f2f' }}>{v.status.toUpperCase()}</strong>
                     </Typography>
                   </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+  <LocationOnIcon fontSize="small" color="primary" />
+  
+  <Typography variant="body2">
+    Lat: <strong>{v.lat?.toFixed(6)}</strong>
+  </Typography>
+
+  <Typography variant="body2">
+    |
+  </Typography>
+
+  <Typography variant="body2">
+    Lng: <strong>{v.lng?.toFixed(6)}</strong>
+  </Typography>
+</Box>
+
+                  
                   {v.lastUpdated && (
                     <Typography variant="caption" color="text.secondary">
                       Updated: {new Date(v.lastUpdated).toLocaleString()}
                     </Typography>
                   )}
+                  <Typography variant="body2">
+  Direction: <strong>{v.angle ?? 0}°</strong>
+</Typography>
                 </Stack>
               </Box>
             </Popup>
@@ -354,7 +381,7 @@ const TrackingScreen = () => {
       </Grid>
 
       {/* History Search Card */}
-      <Card sx={{ mb: 3, borderRadius: 3, boxShadow: theme.shadows[2] }}>
+      {/* <Card sx={{ mb: 3, borderRadius: 3, boxShadow: theme.shadows[2] }}>
         <CardContent>
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
             <HistoryIcon color="primary" />
@@ -362,20 +389,60 @@ const TrackingScreen = () => {
           </Stack>
           <Grid container spacing={2} alignItems="center">
             <Grid item xs={12} md={4}>
-              <Select
-                fullWidth
-                value={selectedVehicle}
-                onChange={(e) => setSelectedVehicle(e.target.value)}
-                displayEmpty
-                sx={{ borderRadius: 2 }}
-              >
+             <Select
+  fullWidth
+  value={selectedVehicle}
+  onChange={(e) => setSelectedVehicle(e.target.value)}
+  displayEmpty
+  sx={{
+    borderRadius: 2,
+    backgroundColor: '#fff',
+    
+    // FIX TEXT COLOR
+    color: '#000',
+
+    // FIX INPUT TEXT
+    '& .MuiSelect-select': {
+      color: '#000',
+    },
+
+    // FIX BORDER
+    '.MuiOutlinedInput-notchedOutline': {
+      borderColor: '#ccc',
+    },
+
+    '&:hover .MuiOutlinedInput-notchedOutline': {
+      borderColor: '#1976d2',
+    },
+
+    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+      borderColor: '#1976d2',
+    },
+
+    // FIX ICON (arrow)
+    '.MuiSvgIcon-root': {
+      color: '#000',
+    }
+  }}
+>
                 <MenuItem value="">Select Vehicle</MenuItem>
                 {vehicles.map(v => (
                   <MenuItem key={v.id} value={v.id}>
                     <Stack direction="row" alignItems="center" spacing={1}>
                       <FiberManualRecordIcon sx={{ fontSize: 12, color: v.status === 'moving' ? 'success.main' : 'error.main' }} />
                       <span>{v.vehicleNumber}</span>
-                      {v.speed > 0 && <Chip label={`${v.speed} km/h`} size="small" variant="outlined" />}
+                      {v.speed > 0 && <Chip
+  label={`${v.speed} km/h`}
+  size="small"
+  variant="outlined"
+  sx={{
+    color: '#000', 
+    borderColor: '#000', 
+    '& .MuiChip-label': {
+      color: '#000',
+    }
+  }}
+/>}
                     </Stack>
                   </MenuItem>
                 ))}
@@ -424,7 +491,7 @@ const TrackingScreen = () => {
             </Box>
           )}
         </CardContent>
-      </Card>
+      </Card> */}
 
       {/* Map and Vehicles Grid */}
       <Grid container spacing={3}>
