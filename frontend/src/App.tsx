@@ -24,6 +24,9 @@ import VehicleManagement from './pages/VehicleManagement'
 import UserManagementApi from './pages/UserManagementApi'
 import DeviceManagement from './pages/DeviceManagement'
 import SimManagement from './pages/SimManagement/SimManagement'
+import DeviceSimMapping from './pages/DeviceSimMapping/DeviceSimMapping'
+
+
 function App() {
   const defaultProtectedRouteProps: Omit<ProtectedRouteProps, 'outlet'> = {
     authenticationPath: '/login',
@@ -261,12 +264,12 @@ const handleInactivity = () => {
       window.location.reload()
     }
   }, [])
-  const INACTIVITY_TIME = 1 * 60 * 1000 // 1 minutes
-  // ✅ Enable auto logout (30 min inactivity)
-  // useAutoLogout(handleLogout, Number(inactivity) * 60000 > INACTIVITY_TIME ? Number(inactivity) * 60000 : INACTIVITY_TIME)
-useAutoLogout(handleInactivity, Number(inactivity) * 60000 > INACTIVITY_TIME
-  ? Number(inactivity) * 60000
-  : INACTIVITY_TIME)
+//   const INACTIVITY_TIME = 1 * 60 * 1000 // 1 minutes
+//   // ✅ Enable auto logout (30 min inactivity)
+//   // useAutoLogout(handleLogout, Number(inactivity) * 60000 > INACTIVITY_TIME ? Number(inactivity) * 60000 : INACTIVITY_TIME)
+// useAutoLogout(handleInactivity, Number(inactivity) * 60000 > INACTIVITY_TIME
+//   ? Number(inactivity) * 60000
+//   : INACTIVITY_TIME)
 
   return (
     <>
@@ -291,6 +294,7 @@ useAutoLogout(handleInactivity, Number(inactivity) * 60000 > INACTIVITY_TIME
                <Route path="vehicles" element={<VehicleManagement />} />
                <Route path="devices" element={<DeviceManagement />} />
                <Route path="sims" element={<SimManagement />} />
+               <Route path="device-sim-mapping" element={<DeviceSimMapping />} />
             
             </Route>
 

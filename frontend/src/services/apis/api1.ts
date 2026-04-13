@@ -143,12 +143,16 @@ instance.interceptors.response.use(
         return Promise.reject(refreshError)
       }
     } else {
-      const err = new BaseError()
-      err.error_message = error?.response?.data || 'Bad Response'
-      err.error_code = String(error.response.status)
-      logger.error('Response Interceptor Error:', err)
-      return Promise.reject(err)
-    }
+  const err = new BaseError()
+
+
+  err.error_message = error?.response?.data?.message || 'Bad Response'
+
+  err.error_code = String(error.response?.status)
+  logger.error('Response Interceptor Error:', err)
+
+  return Promise.reject(err)
+}
   },
 )
 
@@ -239,20 +243,7 @@ const del = async (url: string, object?: any) => {
   }
 }
 
-// const del = async (url: string, object: any) => {
-//   try {
-//  const data = await instance.delete(url, object, {
-//       headers: {
-//         'Content-Type': 'application/json',
-//       }});
 
-
-//       return data
-
-//   } catch (error) {
-//     throw error
-//   }
-// }
 
 const upload = async (url: string, formData: any, onUploadProgress: (progressEvent: AxiosProgressEvent) => void) => {
   try {

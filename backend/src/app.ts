@@ -9,6 +9,8 @@ import simMasterRoutes from "./routes/simMasterRoutes";
 import { authMiddleware } from "./middleware/authMiddleware";
 import { errorMiddleware } from "./middleware/errorMiddleware";
 import { loggingMiddleware } from "./middleware/loggingMiddleware";
+import deviceSimMappingRoutes from "./routes/deviceSimMappingRoutes";
+
 import cors from "cors";
 const app = express();
 
@@ -31,6 +33,8 @@ app.use("/vehicle-locations", vehicleLocationRoutes);
 app.use("/devices", authMiddleware, deviceRoutes);
 
 app.use("/sims",authMiddleware,simMasterRoutes)
+app.use("/device-sim-mapping", authMiddleware, deviceSimMappingRoutes);
+
 app.use(errorMiddleware);
 
 export default app;
