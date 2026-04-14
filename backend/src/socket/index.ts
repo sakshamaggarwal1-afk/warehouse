@@ -1,9 +1,25 @@
-import { EventEmitter } from "events";
+import { Server } from "socket.io";
 import { Server as HttpServer } from "http";
 
-class SocketBus extends EventEmitter {}
+let io: Server;
 
-let io = new SocketBus();
+export const initSocket = (server: HttpServer): Server => {
+  io = new Server(server, {
+    cors: {
+      origin: "*",
+    },
+  });
 
-export const initSocket = (_server: HttpServer): SocketBus => io;
-export const getIo = (): SocketBus => io;
+  io.on("connection", (socket) => {
+    console.log("✅ Client connected:", socket.id);
+  });
+
+  return io;
+};
+
+export const getIo = (): Server => {
+  if (!io) {
+    throw new Error("Socket not initialized");
+  }
+  return io;
+};

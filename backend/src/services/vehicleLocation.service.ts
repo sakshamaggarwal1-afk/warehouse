@@ -17,8 +17,12 @@ export class VehicleLocationService {
     ]);
     return { items, total };
   }
+  
 
   latest(vehicleId: string) { return VehicleLocation.findOne({ vehicleId }).sort({ time: -1 }); }
 }
 
 export const vehicleLocationService = new VehicleLocationService();
+
+
+// we have a new task where we need to creata socket connection basically  that check if the vehicle for sos and and also we need to get the latest data from vehicle location and this is a continuous connection so its real time and also on front we will show toast on the screen that will show on every route so we can use app.tsx  and additionaly one for thing we need to do is we need to make vehicle sos also that will have vehicleid ,created at , closedat , closedby
