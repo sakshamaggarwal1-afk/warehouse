@@ -5,6 +5,9 @@ import {
   emitVehicleSOSCreated,
   emitVehicleSOSClosed,
 } from "../socket/vehicle.socket";
+import { Vehicle } from "../models/Vehicle";
+// import { Vehicle } from "../models/Vehicle";
+import { User } from "../models/User"; 
 
 //create
 export const createSOS = async (
@@ -25,29 +28,42 @@ export const createSOS = async (
       status: "OPEN",
     });
 
-   if (existingSOS) {
-  console.log("⚡ EXISTING SOS - EMITTING AGAIN");
+    if (existingSOS) {
+      console.log("⚡ EXISTING SOS - EMITTING AGAIN");
 
-  emitVehicleSOSCreated({
-    sosId: existingSOS._id.toString(),
-    vehicleId: existingSOS.vehicleId.toString(),
-    createdAt: existingSOS.createdAt,
-  });
+      const vehicle = await Vehicle.findById(existingSOS.vehicleId).lean();
 
-  res.status(200).json(existingSOS);
-  return;
-}
+      emitVehicleSOSCreated({
+        sosId: existingSOS._id.toString(),
+        vehicleId: existingSOS.vehicleId.toString(),
+        vehicleNumber: vehicle?.vehicleNumber || "Unknown",
+        createdAt: existingSOS.createdAt,
+      });
+      await Vehicle.findByIdAndUpdate(existingSOS.vehicleId, {
+  onSOS: true,
+});
+
+      res.status(200).json(existingSOS);
+      return;
+    }
 
     // create new SOS
     const sos = await VehicleSOS.create({
       vehicleId: new mongoose.Types.ObjectId(vehicleId),
     });
+    //  UPDATE VEHICLE onSOS = true
+await Vehicle.findByIdAndUpdate(vehicleId, {
+  onSOS: true,
+});
+
     console.log("🚨 EMITTING SOS CREATED");
 
-    // emit socket event
+    const vehicle = await Vehicle.findById(sos.vehicleId).lean();
+
     emitVehicleSOSCreated({
       sosId: sos._id.toString(),
       vehicleId: sos.vehicleId.toString(),
+      vehicleNumber: vehicle?.vehicleNumber || "Unknown",
       createdAt: sos.createdAt,
     });
 
@@ -65,15 +81,12 @@ export const closeSOS = async (
 ): Promise<void> => {
   try {
     const { id } = req.params;
-
-    
     const userId = (req as any).user?.id as string;
 
     if (!id) {
       res.status(400).json({ message: "SOS id is required" });
       return;
     }
-    
 
     const sos = await VehicleSOS.findByIdAndUpdate(
       id,
@@ -91,14 +104,20 @@ export const closeSOS = async (
       res.status(404).json({ message: "SOS not found" });
       return;
     }
+    await Vehicle.findByIdAndUpdate(sos.vehicleId, {
+  onSOS: false,
+});
 
-    // emit socket event
-    emitVehicleSOSClosed({
-      sosId: sos._id.toString(),
-      vehicleId: sos.vehicleId.toString(),
-      closedAt: sos.closedAt as Date,
-      closedBy: sos.closedBy?.toString() || "",
-    });
+   const vehicle = await Vehicle.findById(sos.vehicleId).lean();
+const user = userId ? await User.findById(userId).lean() : null;
+
+emitVehicleSOSClosed({
+  sosId: sos._id.toString(),
+  vehicleId: sos.vehicleId.toString(),
+  vehicleNumber: vehicle?.vehicleNumber || "Unknown",
+  closedAt: sos.closedAt as Date,
+  closedBy: user?.username || "Unknown", // ✅ username
+});
 
     res.status(200).json(sos);
   } catch (error: unknown) {

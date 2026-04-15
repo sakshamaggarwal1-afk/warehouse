@@ -287,46 +287,89 @@ useEffect(() => {
 });
 
 // 👇 OUTSIDE CONNECT
+// socket.on("vehicle:sos:created", (data) => {
+//   console.log("🚨 RECEIVED SOS CREATED", data);
+  
+
+//   const token = localStorage.getItem("access_token");
+
+//   toast.error(`🚨 SOS ALERT - ${data.vehicleNumber}`, {
+//     autoClose: false, // 
+//     closeOnClick: false,
+//     draggable: false,
+
+//    onClose: async () => {
+//   try {
+//     const token = JSON.parse(localStorage.getItem("access_token") || "");
+
+//     const res = await fetch(
+//       `http://localhost:5000/api/sos/close/${data.sosId}`,
+//       {
+//         method: "PUT",
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//         },
+//       }
+//     );
+
+//     if (!res.ok) {
+//       throw new Error("API failed");
+//     }
+
+//     console.log("✅ SOS closed SUCCESSFULLY");
+//   } catch (err) {
+//     console.error("❌ Close API FAILED", err);
+//   }
+// },
+//   });
+// });
 socket.on("vehicle:sos:created", (data) => {
   console.log("🚨 RECEIVED SOS CREATED", data);
 
-  const token = localStorage.getItem("access_token");
+  // 🔥 DEBUG (IMPORTANT)
+  console.log("👉 vehicleNumber:", data.vehicleNumber);
+  console.log("👉 FULL DATA:", data);
 
-  toast.error(`🚨 SOS ALERT - ${data.vehicleId}`, {
-    autoClose: false, // ❌ auto close band
+  // ✅ SAFE VALUE
+  const vehicleName =
+    data.vehicleNumber ||   // correct case
+    data.vehicle_number || // fallback case
+    data.name ||           // fallback
+    data.vehicleId;        // last fallback
+
+  toast.error(`🚨 SOS ALERT - ${vehicleName}`, {
+    autoClose: false,
     closeOnClick: false,
     draggable: false,
 
-   onClose: async () => {
-  try {
-    const token = JSON.parse(localStorage.getItem("access_token") || "");
+    onClose: async () => {
+      try {
+        const token = JSON.parse(localStorage.getItem("access_token") || "");
 
-    const res = await fetch(
-      `http://localhost:5000/api/sos/close/${data.sosId}`,
-      {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        const res = await fetch(
+          `http://localhost:5000/api/sos/close/${data.sosId}`,
+          {
+            method: "PUT",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (!res.ok) throw new Error("API failed");
+
+        console.log("✅ SOS closed SUCCESSFULLY");
+      } catch (err) {
+        console.error("❌ Close API FAILED", err);
       }
-    );
-
-    if (!res.ok) {
-      throw new Error("API failed");
-    }
-
-    console.log("✅ SOS closed SUCCESSFULLY");
-  } catch (err) {
-    console.error("❌ Close API FAILED", err);
-  }
-},
+    },
   });
 });
 
 socket.on("vehicle:sos:closed", (data) => {
   console.log("✅ RECEIVED SOS CLOSED", data);
 
-  setAlertText(`SOS Closed - ${data.vehicleId}`);
+  setAlertText(`SOS Closed - ${data.vehicleNumber} by ${data.closedBy}`);
   setAlertType("success");
   setAlertOpen(true);
   console.log(alertState)

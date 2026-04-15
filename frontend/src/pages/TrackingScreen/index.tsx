@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Alert,
   Box,
@@ -56,6 +56,7 @@ import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord'
 import FullscreenIcon from '@mui/icons-material/Fullscreen'
 import FullscreenExitIcon from '@mui/icons-material/FullscreenExit'
 import CloseIcon from '@mui/icons-material/Close'
+import { socket } from "../../services/socket";
 
 // Fix for default Leaflet icons
 delete (L.Icon.Default.prototype as any)._getIconUrl
@@ -67,9 +68,10 @@ L.Icon.Default.mergeOptions({
 
 // Custom moving vehicle icon (green)
 const movingIcon = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+  // iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+  iconUrl: 'https://cdn-icons-png.flaticon.com/512/3448/3448339.png',
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-  iconSize: [25, 41],
+  iconSize: [35, 35],
   iconAnchor: [12, 41],
   popupAnchor: [1, -34],
   shadowSize: [41, 41]
@@ -77,25 +79,42 @@ const movingIcon = new L.Icon({
 
 // Custom stopped vehicle icon (red)
 const stoppedIcon = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+  // iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+  iconUrl: 'https://cdn-icons-png.flaticon.com/512/3448/3448339.png',
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
   iconSize: [25, 41],
   iconAnchor: [12, 41],
+  //  iconSize: [18, 18],
+  // iconAnchor: [9, 9],
   popupAnchor: [1, -34],
   shadowSize: [41, 41]
 })
 
 // Component to auto-fit map bounds
+// const MapBounds: React.FC<{ markers: any[] }> = ({ markers }) => {
+//   const map = useMap()
+//   useEffect(() => {
+//     if (markers.length > 0) {
+//       const bounds = L.latLngBounds(markers.map(m => [m.lat, m.lng]))
+//       map.fitBounds(bounds, { padding: [50, 50] })
+//     } else {
+//       map.setView([20.5937, 78.9629], 5)
+//     }
+//   }, [markers, map])
+//   return null
+// }
 const MapBounds: React.FC<{ markers: any[] }> = ({ markers }) => {
   const map = useMap()
+  const hasFitted = useRef(false)
+
   useEffect(() => {
-    if (markers.length > 0) {
+    if (!hasFitted.current && markers.length > 0) {
       const bounds = L.latLngBounds(markers.map(m => [m.lat, m.lng]))
       map.fitBounds(bounds, { padding: [50, 50] })
-    } else {
-      map.setView([20.5937, 78.9629], 5)
+      hasFitted.current = true
     }
   }, [markers, map])
+
   return null
 }
 
@@ -111,11 +130,12 @@ const LiveMap: React.FC<{ markers: any[]; loading?: boolean }> = ({ markers, loa
       <MapContainer
   center={[22.9734, 78.6569]}
   zoom={5}
-  minZoom={4}
+  // minZoom={4}
+  minZoom={5}
   maxZoom={18}
   maxBounds={[
-    [6.5, 68.0],
-    [37.5, 97.5]
+    [6, 67],
+  [38, 98]
   ]}
   maxBoundsViscosity={1.0}
   style={{ height: '100%', width: '100%' }}
@@ -179,7 +199,7 @@ const LiveMap: React.FC<{ markers: any[]; loading?: boolean }> = ({ markers, loa
                 </Stack>
               </Box>
             </Popup>
-            <LeafletTooltip
+            <LeafletTooltip 
               direction="top"
               offset={[0, -20]}
               opacity={0.9}
@@ -197,7 +217,29 @@ const LiveMap: React.FC<{ markers: any[]; loading?: boolean }> = ({ markers, loa
   )
 }
 
+
+const smoothMove = (start: any, end: any, duration = 1000, onUpdate: any) => {
+  const startTime = performance.now();
+
+  const animate = (currentTime: number) => {
+    const elapsed = currentTime - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    const progress = t * (2 - t); 
+
+    const lat = start.lat + (end.lat - start.lat) * progress;
+    const lng = start.lng + (end.lng - start.lng) * progress;
+
+    onUpdate(lat, lng);
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    }
+  };
+
+  requestAnimationFrame(animate);
+};
 const TrackingScreen = () => {
+  const vehicleMapRef = useRef(new Map());
   const theme = useTheme()
   const [vehicles, setVehicles] = useState<any[]>([])
   const [selectedVehicle, setSelectedVehicle] = useState('')
@@ -250,31 +292,132 @@ const TrackingScreen = () => {
     }
   }
 
-  useEffect(() => {
-    loadVehicles()
-  }, [])
+  // useEffect(() => {
+  //   loadVehicles()
+  // }, [])
+
+
 
   useEffect(() => {
-    const refreshLatestLocations = async () => {
-      try {
-        const [vehicleRes, locationRes] = await Promise.all([
-          vehicleMonitorService.getVehicles(),
-          vehicleMonitorService.getVehicleLocations({ limit: 1000, sortBy: 'time', sortOrder: 'desc' })
-        ])
+  console.log(" Listening for vehicleLocationBulkUpdate");
 
-        setVehicles(buildVehiclesWithLatestLocations(vehicleRes.items || [], locationRes.items || []))
-        setLastRefresh(new Date())
-      } catch (e) {
-        console.error('Unable to refresh latest vehicle locations', e)
-      }
+  socket.on("vehicleLocationBulkUpdate", (data) => {
+    console.log(" SOCKET RAW DATA:", data);
+
+    // const updatedVehicles = data.map((loc: any) => ({
+      
+    //   id: String(loc.vehicleId),
+    //   // vehicleNumber: String(loc.vehicleId),
+    //   // vehicleNumber: loc.vehicleNumber || String(loc.vehicleId),
+    //   vehicleNumber: vehicleMapRef.current.get(String(loc.vehicleId)) || "Unknown",
+    //   status: loc.ignition ? 'moving' : 'stopped',
+    //   ignition: loc.ignition,
+    //   speed: loc.speed,
+    //   lat: loc.latitude,
+    //   lng: loc.longitude,
+    //   lastUpdated: loc.time
+    // }));
+
+    const updatedVehicles = data.map((loc: any) => {
+
+  // 🔥 STEP A: map update karo agar vehicleNumber mila
+  if (loc.vehicleNumber) {
+    vehicleMapRef.current.set(String(loc.vehicleId), loc.vehicleNumber);
+  }
+
+  return {
+    id: String(loc.vehicleId),
+    vehicleNumber: vehicleMapRef.current.get(String(loc.vehicleId)) || String(loc.vehicleId),
+    status: loc.ignition ? 'moving' : 'stopped',
+    ignition: loc.ignition,
+    speed: loc.speed,
+    lat: loc.latitude,
+    lng: loc.longitude,
+    lastUpdated: loc.time
+  };
+});
+    console.log("UPDATED VEHICLES:", updatedVehicles);
+
+    // 🔥 IMPORTANT: smooth update instead of replace
+    // setVehicles((prev) => {
+    //   const map = new Map(prev.map(v => [v.id, v]));
+
+    //   updatedVehicles.forEach((v) => {
+    //     const old = map.get(v.id);
+
+    //     if (old) {
+    //       map.set(v.id, {
+    //         ...old,
+    //         ...v,
+    //         lat: old.lat + (v.lat - old.lat) * 0.2,
+    //         lng: old.lng + (v.lng - old.lng) * 0.2
+    //       });
+    //     } else {
+    //       map.set(v.id, v);
+    //     }
+    //   });
+
+    //   return Array.from(map.values());
+    // });
+
+    setVehicles((prev) => {
+  const map = new Map(prev.map(v => [v.id, v]));
+
+  updatedVehicles.forEach((v) => {
+    const old = map.get(v.id);
+
+    if (old && old.lat && old.lng) {
+      smoothMove(
+        { lat: old.lat, lng: old.lng },
+        { lat: v.lat, lng: v.lng },
+        1000,
+        (lat: number, lng: number) => {
+          setVehicles((current) =>
+            current.map((item) =>
+              item.id === v.id ? { ...item, ...v, lat, lng } : item
+            )
+          );
+        }
+      );
+    } else {
+      map.set(v.id, v);
     }
+  });
 
-    const intervalId = setInterval(() => {
-      refreshLatestLocations()
-    }, 2000)
+  return Array.from(map.values());
+});
 
-    return () => clearInterval(intervalId)
-  }, [])
+    setLastRefresh(new Date());
+  });
+
+  return () => {
+    socket.off("vehicleLocationBulkUpdate");
+  };
+}, []);
+
+
+
+  // useEffect(() => {
+  //   const refreshLatestLocations = async () => {
+  //     try {
+  //       const [vehicleRes, locationRes] = await Promise.all([
+  //         vehicleMonitorService.getVehicles(),
+  //         vehicleMonitorService.getVehicleLocations({ limit: 1000, sortBy: 'time', sortOrder: 'desc' })
+  //       ])
+
+  //       setVehicles(buildVehiclesWithLatestLocations(vehicleRes.items || [], locationRes.items || []))
+  //       setLastRefresh(new Date())
+  //     } catch (e) {
+  //       console.error('Unable to refresh latest vehicle locations', e)
+  //     }
+  //   }
+
+  //   const intervalId = setInterval(() => {
+  //     refreshLatestLocations()
+  //   }, 2000)
+
+  //   return () => clearInterval(intervalId)
+  // }, [])
 
   const markers = useMemo(() => vehicles.filter((v) => v.lat && v.lng), [vehicles])
 
@@ -297,9 +440,9 @@ const TrackingScreen = () => {
       setSearchingHistory(false)
     }
   }
-
-  const movingVehicles = vehicles.filter(v => v.status === 'moving')
-  const stoppedVehicles = vehicles.filter(v => v.status === 'stopped')
+const movingVehicles = vehicles.filter(v => v.ignition === true)
+  // const movingVehicles = vehicles.filter(v => v.status === 'moving' && v.speed > 0)
+  const stoppedVehicles = vehicles.filter(v => v.ignition === false)
 
   return (
     <Box sx={{ maxWidth: 1800, mx: 'auto', width: '100%', p: { xs: 1, sm: 2, md: 3 } }}>
@@ -621,7 +764,7 @@ const TrackingScreen = () => {
           </Card>
 
           {/* History Points Summary */}
-          <Card sx={{ borderRadius: 3, boxShadow: theme.shadows[2] }}>
+          {/* <Card sx={{ borderRadius: 3, boxShadow: theme.shadows[2] }}>
             <CardContent>
               <Typography variant="h6" fontWeight="bold" gutterBottom>
                 History Points
@@ -661,7 +804,7 @@ const TrackingScreen = () => {
                 </Box>
               )}
             </CardContent>
-          </Card>
+          </Card> */}
         </Grid>
       </Grid>
 

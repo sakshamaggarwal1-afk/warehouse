@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { vehicleService } from "../services/vehicle.service";
 import { buildQueryOptions } from "../utils/query";
 import { emitVehicleSOSCreated } from "../socket/vehicle.socket";
-
+import { Vehicle } from "../models/Vehicle"; 
 export class VehicleController {
   async create(req: Request, res: Response): Promise<void> { res.status(201).json(await vehicleService.create(req.body, req.user?.username || "SYSTEM")); }
   async list(req: Request, res: Response): Promise<void> {
@@ -22,7 +22,9 @@ export class VehicleController {
  async toggleSOS(req: Request, res: Response): Promise<void> {
   try {
     const { id } = req.params;
-    const existingVehicle = await vehicleService.byId(id);
+    
+
+const existingVehicle = await Vehicle.findById(id).lean();
 
 if (!existingVehicle) {
   return void res.status(404).json({ message: "Vehicle not found" });
@@ -39,13 +41,18 @@ if (!existingVehicle) {
     }
 
     // 👇 YAHI ADD KARNA THA
+    console.log(" VEHICLE DATA:", existingVehicle);
    if (!existingVehicle.onSOS) {
  emitVehicleSOSCreated({
   sosId: vehicle._id.toString(), 
   vehicleId: vehicle._id.toString(),
+   vehicleNumber:existingVehicle?.vehicleNumber || "Unknown",
   createdAt: new Date(),
+  
 });
+
 }
+
 
     res.json({
       message: "SOS Activated",
