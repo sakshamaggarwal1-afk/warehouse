@@ -172,25 +172,35 @@ const LiveMap: React.FC<{ markers: any[]; loading?: boolean }> = ({ markers, loa
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-  <LocationOnIcon fontSize="small" color="primary" />
-  
-  <Typography variant="body2">
-    Lat: <strong>{v.lat?.toFixed(6)}</strong>
-  </Typography>
+                      <LocationOnIcon fontSize="small" color="primary" />
+                      
+                      <Typography variant="body2">
+                        Lat: <strong>{v.lat?.toFixed(6)}</strong>
+                      </Typography>
 
-  <Typography variant="body2">
-    |
-  </Typography>
+                      <Typography variant="body2">
+                        |
+                      </Typography>
 
-  <Typography variant="body2">
-    Lng: <strong>{v.lng?.toFixed(6)}</strong>
-  </Typography>
-</Box>
+                      <Typography variant="body2">
+                        Lng: <strong>{v.lng?.toFixed(6)}</strong>
+                      </Typography>
+                    </Box>
 
                   
                   {v.lastUpdated && (
                     <Typography variant="caption" color="text.secondary">
-                      Updated: {new Date(v.lastUpdated).toLocaleString()}
+                      {/* Updated: {new Date(v.lastUpdated).toLocaleString("en-IN", {
+                      timeZone: "Asia/Kolkata"
+                     })} */}
+                     Updated: {new Date(v.lastUpdated).toLocaleString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    hour12: true,
+                    day: "2-digit",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                  })}
                     </Typography>
                   )}
                   <Typography variant="body2">
@@ -333,6 +343,7 @@ const TrackingScreen = () => {
     speed: loc.speed,
     lat: loc.latitude,
     lng: loc.longitude,
+    angle: loc.angle,
     lastUpdated: loc.time
   };
 });
