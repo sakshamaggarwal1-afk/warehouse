@@ -287,8 +287,8 @@ const handleInactivity = () => {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<ProtectedRoute {...defaultProtectedRouteProps} outlet={<DashboardLayout />} />}>
-              <Route index element={<TrackingScreen />}></Route>
-             <Route path="tracking" element={<TrackingScreen />} />
+               <Route index element={<TrackingScreen />}></Route>
+               <Route path="tracking" element={<TrackingScreen />} />
                <Route path="user" element={<UserManagementApi />} />
                <Route path="bases" element={<BaseManagement />} />
                <Route path="vehicles" element={<VehicleManagement />} />
