@@ -24,6 +24,9 @@ const DeviceSimMapping = () => {
   const [error, setError] = useState('')
   const [snack, setSnack] = useState('')
   const [rows,setRows] = useState<any[]>([])
+const [mappings, setMappings] = useState<any[]>([]);
+
+  
 
   const [form, setForm] = useState({
     deviceid: '',
@@ -31,37 +34,70 @@ const DeviceSimMapping = () => {
   })
 
   //Load all data
-  const load = async () => {
-    try {
-      const [mapRes, deviceRes, simRes] = await Promise.all([
-        vehicleMonitorService.getDeviceSimMappings?.() || [],
-        vehicleMonitorService.getDevices(),
-        vehicleMonitorService.getSims()
-      ])
+  // const load = async () => {
+  //   try {
+  //     const [mapRes, deviceRes, simRes] = await Promise.all([
+  //       vehicleMonitorService.getDeviceSimMappings?.() || [],
+  //       vehicleMonitorService.getDevices(),
+  //       vehicleMonitorService.getSims()
+  //     ])
 
-      // mapping table
-      setRows((mapRes || []).map((x: any) => ({
-        id: x._id,
-        device: x.deviceid?.name,
-        imei: x.deviceid?.imei,
+  //     // mapping table
+  //     setRows((mapRes || []).map((x: any) => ({
+  //       id: x._id,
+  //       device: x.deviceid?.name,
+  //       imei: x.deviceid?.imei,
         
-  simid: x.simid?._id,
-  deviceid: x.deviceid?._id,
-        sim: x.simid?.simnumber,
-        location: x.locationid,
-        base: x.baseunitid,
-        active: x.active
-      })))
+  // simid: x.simid?._id,
+  // deviceid: x.deviceid?._id,
+  //       sim: x.simid?.simnumber,
+  //       location: x.locationid,
+  //       base: x.baseunitid,
+  //       active: x.active
+  //     })))
 
       
-      setDevices(deviceRes.items || [])
-      setSims(simRes || [])
-      console.log("deviceRes:", deviceRes)
+  //     setDevices(deviceRes.items || [])
+  //     setSims(simRes || [])
+  //     console.log("deviceRes:", deviceRes)
 
-    } catch (e: any) {
-      setError('Failed to load mapping data')
-    }
+  //   } catch (e: any) {
+  //     setError('Failed to load mapping data')
+  //   }
+  // }
+
+  const load = async () => {
+  try {
+    const [mapRes, deviceRes, simRes] = await Promise.all([
+      vehicleMonitorService.getDeviceSimMappings?.() || [],
+      vehicleMonitorService.getDevices(),
+      vehicleMonitorService.getSims()
+    ])
+
+    // 🔥 ADD THIS LINE (IMPORTANT)
+    setMappings(mapRes || []);
+
+    // existing code (UNCHANGED)
+    setRows((mapRes || []).map((x: any) => ({
+      id: x._id,
+      device: x.deviceid?.name,
+      imei: x.deviceid?.imei,
+      simid: x.simid?._id,
+      deviceid: x.deviceid?._id,
+      sim: x.simid?.simnumber,
+      location: x.locationid,
+      base: x.baseunitid,
+      active: x.active
+    })))
+
+    setDevices(deviceRes.items || [])
+    setSims(simRes || [])
+    console.log("deviceRes:", deviceRes)
+
+  } catch (e: any) {
+    setError('Failed to load mapping data')
   }
+}
 
   useEffect(() => {
     load()
@@ -70,10 +106,20 @@ const DeviceSimMapping = () => {
   // 🔹 CREATE mapping
   const create = async () => {
     try {
-      if (!form.deviceid || !form.simid) {
-      setError("Please select both device and SIM")
-      return
-    }
+     if (!form.deviceid && !form.simid) {
+  setError("Please select both device and SIM")
+  return
+}
+
+if (!form.deviceid) {
+  setError("Please select device")
+  return
+}
+
+if (!form.simid) {
+  setError("Please select SIM")
+  return
+}
       await vehicleMonitorService.createDeviceSimMapping({
         deviceid: form.deviceid,
         simid: form.simid
@@ -153,13 +199,35 @@ const DeviceSimMapping = () => {
               <Autocomplete
                options={devices || []}
   value={devices.find(d => d._id === form.deviceid) || null}
-  getOptionLabel={(o) => o?.name ? `${o.name} (${o.imei})` : ''}
+ getOptionLabel={(o) => {
+  if (!o) return "";
+
+  const mapping = mappings.find(
+    (m: any) => m.deviceid?._id === o._id && m.active
+  );
+
+  return `${o.name} (${o.imei})${
+    mapping ? ` 🔒 ${mapping.simid?.simnumber}` : ""
+  }`;
+}}
   isOptionEqualToValue={(option, value) => option._id === value._id}
 
   // 🔥 MAIN LOGIC
   getOptionDisabled={(option) => mappedDeviceIds.includes(option._id)}
 
   onChange={(_, v) => setForm({ ...form, deviceid: v?._id || '' })}
+  renderOption={(props, option) => {
+  const mapping = mappings.find(
+    (m: any) => m.deviceid?._id === option._id && m.active
+  );
+
+  return (
+    <li {...props} style={{ opacity: mapping ? 0.5 : 1 }}>
+      {option.name} ({option.imei})
+      {mapping && ` Linked with 🔒 ${mapping.simid?.simnumber}`}
+    </li>
+  );
+}}
   renderInput={(params) => (
     <TextField {...params} label="Select Device" />
   )}
