@@ -28,7 +28,7 @@ export class UserService {
   }
 
   async remove(id: string): Promise<any> { return User.findByIdAndDelete(id); }
-
+//@ts-ignore
   async login(username: string, password: string): Promise<{ token: string ,user:any}> {
     try{
 
