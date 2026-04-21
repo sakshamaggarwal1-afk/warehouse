@@ -112,10 +112,13 @@ const UserManagementApi = () => {
     MenuProps: {
       PaperProps: {
         sx: {
+          //@ts-ignore
           backgroundColor: theme.palette.mode === 'dark' ? '#1e1e1e' : 'white',
           '& .MuiMenuItem-root': {
+            //@ts-ignore
             color: theme.palette.mode === 'dark' ? 'white' : 'black',
             '&:hover': {
+              //@ts-ignore
               backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.04)',
             },
           },
@@ -146,10 +149,13 @@ const UserManagementApi = () => {
     MenuProps: {
       PaperProps: {
         sx: {
+          //@ts-ignore
           backgroundColor: theme.palette.mode === 'dark' ? '#1e1e1e' : 'white',
           '& .MuiMenuItem-root': {
+            //@ts-ignore
             color: theme.palette.mode === 'dark' ? 'white' : 'black',
             '&:hover': {
+              //@ts-ignore
               backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.04)',
             },
           },

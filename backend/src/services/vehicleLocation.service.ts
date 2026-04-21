@@ -437,6 +437,8 @@ const sosLogs = await VehicleSOS.find({
       {
         $addFields: {
           vehicleNumber: "$vehicleData.vehicleNumber",
+          live: "$vehicleData.live",
+          lastSeen: "$vehicleData.lastSeen",
         },
       },
     ]).allowDiskUse(true);

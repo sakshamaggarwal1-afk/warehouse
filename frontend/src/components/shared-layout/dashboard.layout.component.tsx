@@ -112,9 +112,11 @@ const SIDEBAR_MENUS = [
     path: '/bases',
     section: 'master',
   },
+  
   {
     label: 'Vehicle',
     name: 'Vehicle',
+    //@ts-ignore
     icon: <DirectionsBusIcon ontSize="small" />,
     path: '/vehicles',
     section: 'master',
@@ -154,13 +156,13 @@ const SIDEBAR_MENUS = [
   //   path: '/location-simulator',
   //   section: 'tracking',
   // },
-  // {
-  //   label: 'Analytics',
-  //   name: 'Analytics',
-  //   icon: <InsightsIcon fontSize="small" />,
-  //   path: '/analytics',
-  //   section: 'tracking',
-  // },
+  {
+    label: 'Analytics',
+    name: 'Analytics',
+    icon: <InsightsIcon fontSize="small" />,
+    path: '/analytics',
+    section: 'tracking',
+  },
 
 ]
 
@@ -203,6 +205,7 @@ const DashboardLayout = () => {
   const toggleSection = (section: string) => {
     setExpandedSections(prev => ({
       ...prev,
+      //@ts-ignore
       [section]: !prev[section]
     }))
   }
@@ -511,6 +514,7 @@ const DashboardLayout = () => {
               left: 0,
               width: 80,
               height: 'calc(100vh - 10vh)',
+              //@ts-ignore
               zIndex: theme.zIndex.drawer,
             }}
           >

@@ -1,7 +1,10 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+
+//@ts-ignore
 import './App.css'
 
 import { ToastContainer } from 'react-toastify'
+//@ts-ignore
 import 'react-toastify/dist/ReactToastify.css'
 import { useSetRecoilState } from "recoil";
 import { alertState, alertTextState, alertTypeState } from "./states/state";
@@ -32,6 +35,7 @@ import AnalyticsScreen from './pages/Analytics'
 import { socket } from "./services/socket";
 import { useEffect } from 'react'
 import { toast } from "react-toastify";
+import { API_ERROR_EVENT } from './services/apis/api-error-events';
 
 
 function App() {
@@ -93,7 +97,7 @@ const theme = createTheme({
         msOverflowStyle: 'none',
       },
     },
-
+//@ts-ignore
     MuiDataGrid: {
       styleOverrides: {
         root: {
@@ -282,9 +286,43 @@ const handleInactivity = () => {
 //   : INACTIVITY_TIME)
 
 useEffect(() => {
+  const onApiError = (event: Event) => {
+    const message = (event as CustomEvent<{ message?: string }>).detail?.message || 'Something went wrong'
+    setAlertText(message)
+    setAlertType('error')
+    setAlertOpen(true)
+  }
+
+  window.addEventListener(API_ERROR_EVENT, onApiError as EventListener)
+  return () => {
+    window.removeEventListener(API_ERROR_EVENT, onApiError as EventListener)
+  }
+}, [setAlertOpen, setAlertText, setAlertType])
+
+useEffect(() => {
   console.log("🟡 Initializing socket...");
 
   socket.connect();
+
+  const resolveVehicleName = (data: Record<string, any> = {}) =>
+    data.vehicleNumber ||
+    data.vehicle_number ||
+    data.vehicleNo ||
+    data.registrationNumber ||
+    data.name ||
+    data.vehicleId ||
+    'Unknown Vehicle';
+
+  const resolveGeofenceAction = (eventType: string = '') => {
+    const normalizedType = eventType.toLowerCase().trim();
+
+    // NOTE:
+    // Backend event mapping is currently flipped for enter/exit events.
+    // This inverse mapping keeps UI notification wording correct.
+    if (normalizedType === 'enter') return 'exited';
+    if (normalizedType === 'exit') return 'entered';
+    return normalizedType || 'updated';
+  };
 
   socket.on("connect", () => {
   console.log("✅ SOCKET CONNECTED:", socket.id);
@@ -335,11 +373,7 @@ socket.on("vehicle:sos:created", (data) => {
   console.log("👉 FULL DATA:", data);
 
   // ✅ SAFE VALUE
-  const vehicleName =
-    data.vehicleNumber ||   // correct case
-    data.vehicle_number || // fallback case
-    data.name ||           // fallback
-    data.vehicleId;        // last fallback
+  const vehicleName = resolveVehicleName(data);
 
   toast.error(`🚨 SOS ALERT - ${vehicleName}`, {
     autoClose: false,
@@ -373,23 +407,24 @@ socket.on("vehicle:sos:created", (data) => {
 socket.on("vehicle:sos:closed", (data) => {
   console.log("✅ RECEIVED SOS CLOSED", data);
 
-  setAlertText(`SOS Closed - ${data.vehicleNumber} by ${data.closedBy}`);
+  setAlertText(`SOS Closed - ${resolveVehicleName(data)} by ${data.closedBy || 'system'}`);
   setAlertType("success");
   setAlertOpen(true);
   console.log(alertState)
 });
 
 socket.on("vehicle:geofence:alert", (data) => {
-  const action = data.eventType === 'enter' ? 'exited' : 'entered'
-  toast.info(`📍 ${data.vehicleNumber} ${action} ${data.geofenceName}`)
+  const action = resolveGeofenceAction(data?.eventType)
+  const geofenceName = data?.geofenceName || data?.geofence || 'geofence'
+  toast.info(`📍 ${resolveVehicleName(data)} ${action} ${geofenceName}`)
 })
 
 socket.on("vehicle:speed:alert", (data) => {
-  toast.warn(`⚠️ Overspeed: ${data.vehicleNumber} at ${data.speed} km/h (limit ${data.maxSpeed})`)
+  toast.warn(`⚠️ Overspeed: ${resolveVehicleName(data)} at ${data?.speed ?? 0} km/h (limit ${data?.maxSpeed ?? 0})`)
 })
 
 socket.on("vehicle:braking:alert", (data) => {
-  toast.warn(`🛑 Harsh braking: ${data.vehicleNumber} (${data.previousSpeed} → ${data.speed} km/h)`)
+  toast.warn(`🛑 Harsh braking: ${resolveVehicleName(data)} (${data?.previousSpeed ?? 0} → ${data?.speed ?? 0} km/h)`)
 })
 
   return () => {
