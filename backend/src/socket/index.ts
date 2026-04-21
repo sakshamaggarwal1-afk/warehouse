@@ -18,8 +18,8 @@ import {
 let io: Server;
 let globalVehicleBroadcastInterval: NodeJS.Timeout | null = null;
 
-const HARSH_BRAKING_MIN_PREVIOUS_SPEED = 40;
-const HARSH_BRAKING_MAX_CURRENT_SPEED = 10;
+const HARSH_BRAKING_MIN_PREVIOUS_SPEED = 5;
+const HARSH_BRAKING_MAX_CURRENT_SPEED = 0;
 
 /* -------------------------------------------------- */
 /* 🧠 DISTANCE CALCULATOR */
@@ -75,6 +75,7 @@ const processVehicleEvents = async (saved: any, vehicleDoc: any) => {
 
           emitGeofenceAlert({
             vehicleId: String(saved.vehicleId),
+            vehicleNumber:String(saved.vehicleNumber),
             geofenceName: fence.name,
             eventType: "enter",
             time: saved.time,
@@ -103,6 +104,7 @@ const processVehicleEvents = async (saved: any, vehicleDoc: any) => {
         emitGeofenceAlert({
           vehicleId: String(saved.vehicleId),
           geofenceName: fence.name,
+          vehicleNumber:String(saved.vehicleNumber),
           eventType,
           time: saved.time,
         });
@@ -125,6 +127,7 @@ const processVehicleEvents = async (saved: any, vehicleDoc: any) => {
         vehicleId: String(saved.vehicleId),
         speed: saved.speed,
         maxSpeed,
+        vehicleNumber:String(saved.vehicleNumber),
         latitude: saved.latitude,
         longitude: saved.longitude,
         time: saved.time,
@@ -149,6 +152,7 @@ const processVehicleEvents = async (saved: any, vehicleDoc: any) => {
         vehicleId: String(saved.vehicleId),
         previousSpeed: previous.speed,
         speed: saved.speed,
+        vehicleNumber:saved.vehicleNumber,
         latitude: saved.latitude,
         longitude: saved.longitude,
         time: saved.time,

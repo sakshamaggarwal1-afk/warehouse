@@ -380,7 +380,7 @@ socket.on("vehicle:sos:closed", (data) => {
 });
 
 socket.on("vehicle:geofence:alert", (data) => {
-  const action = data.eventType === 'enter' ? 'entered' : 'exited'
+  const action = data.eventType === 'enter' ? 'exited' : 'entered'
   toast.info(`📍 ${data.vehicleNumber} ${action} ${data.geofenceName}`)
 })
 
