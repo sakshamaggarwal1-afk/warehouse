@@ -40,6 +40,9 @@ import { API_ERROR_EVENT } from './services/apis/api-error-events';
 
 import SimManagement from './pages/SimManagement/SimManagement'
 import DeviceSimMapping from './pages/DeviceSimMapping/DeviceSimMapping'
+//@ts-ignore
+const { VITE_APP_BACKEND } = import.meta.env
+
 
 
 function App() {
@@ -333,43 +336,7 @@ useEffect(() => {
   console.log("✅ SOCKET CONNECTED:", socket.id);
 });
 
-// 👇 OUTSIDE CONNECT
-// socket.on("vehicle:sos:created", (data) => {
-//   console.log("🚨 RECEIVED SOS CREATED", data);
-  
 
-//   const token = localStorage.getItem("access_token");
-
-//   toast.error(`🚨 SOS ALERT - ${data.vehicleNumber}`, {
-//     autoClose: false, // 
-//     closeOnClick: false,
-//     draggable: false,
-
-//    onClose: async () => {
-//   try {
-//     const token = JSON.parse(localStorage.getItem("access_token") || "");
-
-//     const res = await fetch(
-//       `http://localhost:5000/api/sos/close/${data.sosId}`,
-//       {
-//         method: "PUT",
-//         headers: {
-//           Authorization: `Bearer ${token}`,
-//         },
-//       }
-//     );
-
-//     if (!res.ok) {
-//       throw new Error("API failed");
-//     }
-
-//     console.log("✅ SOS closed SUCCESSFULLY");
-//   } catch (err) {
-//     console.error("❌ Close API FAILED", err);
-//   }
-// },
-//   });
-// });
 socket.on("vehicle:sos:created", (data) => {
   console.log("🚨 RECEIVED SOS CREATED", data);
 
@@ -390,7 +357,7 @@ socket.on("vehicle:sos:created", (data) => {
         const token = JSON.parse(localStorage.getItem("access_token") || "");
 
         const res = await fetch(
-          `http://localhost:5000/api/sos/close/${data.sosId}`,
+          `${VITE_APP_BACKEND}/api/sos/close/${data.sosId}`,
           {
             method: "PUT",
             headers: {
