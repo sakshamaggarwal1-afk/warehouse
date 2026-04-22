@@ -313,11 +313,12 @@ useEffect(() => {
     data.vehicleId ||
     'Unknown Vehicle';
 
+    
   const resolveGeofenceAction = (eventType: string = '') => {
     const normalizedType = eventType.toLowerCase().trim();
 
     // NOTE:
-    // Backend event mapping is currently flipped for enter/exit events.
+    // Backend event mapping is currently flipped for enter/exit events.  
     // This inverse mapping keeps UI notification wording correct.
     if (normalizedType === 'enter') return 'enter';
     if (normalizedType === 'exit') return 'exited';
