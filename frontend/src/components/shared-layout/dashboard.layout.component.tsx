@@ -145,7 +145,7 @@ const SIDEBAR_MENUS = [
   icon: <MenuBookIcon fontSize="small" />,
   path: '', 
   section: 'master',
-}
+},
   {
     label: 'Geofence',
     name: 'Geofence',
