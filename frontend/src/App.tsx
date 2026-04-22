@@ -319,8 +319,8 @@ useEffect(() => {
     // NOTE:
     // Backend event mapping is currently flipped for enter/exit events.
     // This inverse mapping keeps UI notification wording correct.
-    if (normalizedType === 'enter') return 'exited';
-    if (normalizedType === 'exit') return 'entered';
+    if (normalizedType === 'enter') return 'enter';
+    if (normalizedType === 'exit') return 'exited';
     return normalizedType || 'updated';
   };
 
