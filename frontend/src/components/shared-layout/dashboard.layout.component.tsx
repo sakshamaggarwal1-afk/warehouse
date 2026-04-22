@@ -298,6 +298,7 @@ const handleMenuClick = (menu: any) => {
                   : theme.palette.action.selected,
               },
             }}
+            //@ts-ignore
             // @ts-ignore
             onClick={(e) => handleMenuClick(item, e)}
           >
