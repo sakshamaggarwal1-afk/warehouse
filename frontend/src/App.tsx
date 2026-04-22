@@ -39,6 +39,9 @@ import { API_ERROR_EVENT } from './services/apis/api-error-events';
 
 
 import SimManagement from './pages/SimManagement/SimManagement'
+import DeviceSimMapping from './pages/DeviceSimMapping/DeviceSimMapping'
+
+
 function App() {
   const defaultProtectedRouteProps: Omit<ProtectedRouteProps, 'outlet'> = {
     authenticationPath: '/login',
@@ -459,8 +462,8 @@ socket.on("vehicle:braking:alert", (data) => {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<ProtectedRoute {...defaultProtectedRouteProps} outlet={<DashboardLayout />} />}>
-              <Route index element={<TrackingScreen />}></Route>
-             <Route path="tracking" element={<TrackingScreen />} />
+               <Route index element={<TrackingScreen />}></Route>
+               <Route path="tracking" element={<TrackingScreen />} />
                <Route path="user" element={<UserManagementApi />} />
                <Route path="bases" element={<BaseManagement />} />
                <Route path="vehicles" element={<VehicleManagement />} />
@@ -470,6 +473,7 @@ socket.on("vehicle:braking:alert", (data) => {
                <Route path="location-simulator" element={<LocationSimulator />} />
                <Route path="analytics" element={<AnalyticsScreen />} />
                <Route path="sims" element={<SimManagement />} />
+               <Route path="device-sim-mapping" element={<DeviceSimMapping />} />
             
             </Route>
 

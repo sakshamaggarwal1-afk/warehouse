@@ -598,8 +598,9 @@ const handleMenuClick = (menu: any) => {
 
           {[
             { label: "Add SIM", path: "/sims", icon: <DeveloperBoardIcon /> },
+            { label: "Device-SIM Mapping", path: "/device-sim-mapping", icon: <SyncAltRounded /> },
             { label: "Add Device", path: "/devices", icon: <MemoryIcon /> },
-            { label: "Add Base", path: "/bases", icon: <HomeIcon /> },
+            // { label: "Add Base", path: "/bases", icon: <HomeIcon /> },
           ].map((item, index) => (
             <Box
               key={index}
