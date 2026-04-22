@@ -16,6 +16,10 @@ import {
   Drawer,
   useMediaQuery,
 } from '@mui/material'
+import MemoryIcon from "@mui/icons-material/Memory";
+import HomeIcon from "@mui/icons-material/Home";
+import { Menu, MenuItem } from "@mui/material";
+import { Grid } from "@mui/material";
 import { styled, useTheme } from '@mui/system'
 import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { useRecoilState } from 'recoil'
@@ -135,6 +139,13 @@ const SIDEBAR_MENUS = [
     path: '/tracking',
     section: 'tracking',
   },
+{
+  label: 'Master',
+  name: 'Master',
+  icon: <MenuBookIcon fontSize="small" />,
+  path: '', 
+  section: 'master',
+}
   {
     label: 'Geofence',
     name: 'Geofence',
@@ -178,6 +189,9 @@ const DashboardLayout = () => {
     tracking: false,
     settings: false,
   })
+  const [openMasterModal, setOpenMasterModal] = useState(false);
+  const [masterAnchor , setMasterAnchor] = useState<null | HTMLElement>(null);
+
 
   const navigate = useNavigate()
   const theme = useTheme()
@@ -194,13 +208,7 @@ const DashboardLayout = () => {
     sessionStorage.clear()
   }
 
-  const handleMenuClick = (menu: any) => {
-    setSelectedMenu(menu.label)
-    navigate(menu.path)
-    if (isMobile) {
-      setMobileDrawerOpen(false)
-    }
-  }
+ 
 
   const toggleSection = (section: string) => {
     setExpandedSections(prev => ({
@@ -209,6 +217,20 @@ const DashboardLayout = () => {
       [section]: !prev[section]
     }))
   }
+
+const handleMenuClick = (menu: any) => {
+  if (menu.label === "Master") {
+    setOpenMasterModal(true);
+    return;
+  }
+
+  setSelectedMenu(menu.label);
+  navigate(menu.path);
+
+  if (isMobile) {
+    setMobileDrawerOpen(false);
+  }
+};
 
   useEffect(() => {
     const token = local_service.get_accesstoken()
@@ -276,7 +298,7 @@ const DashboardLayout = () => {
                   : theme.palette.action.selected,
               },
             }}
-            onClick={() => handleMenuClick(item)}
+            onClick={(e) => handleMenuClick(item, e)}
           >
             <ListItemIcon
               sx={{
@@ -364,6 +386,8 @@ const DashboardLayout = () => {
       </List>
     </Box>
   )
+
+  
 
   return (
     <ThemeProvider theme={theme}>
@@ -548,6 +572,190 @@ const DashboardLayout = () => {
         <MainContent>
           <Outlet />
         </MainContent>
+
+    <Dialog
+  open={openMasterModal}
+  onClose={() => setOpenMasterModal(false)}
+  maxWidth="lg"
+  fullWidth
+  PaperProps={{
+    sx: {
+      borderRadius: 3,
+      padding: 2,
+      minHeight: "350px",
+    },
+  }}
+>
+  <DialogContent>
+
+    <Grid container>
+
+      {/* 🔹 COLUMN 1 */}
+      
+
+      <Grid item xs={12} md={4}>
+        <Box sx={{ borderRight: "1px solid #ddd", pr: 2 }}>
+
+          {[
+            { label: "Add SIM", path: "/sims", icon: <DeveloperBoardIcon /> },
+            { label: "Add Device", path: "/devices", icon: <MemoryIcon /> },
+            { label: "Add Base", path: "/bases", icon: <HomeIcon /> },
+          ].map((item, index) => (
+            <Box
+              key={index}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                padding: 1.5,
+                borderRadius: 1,
+                cursor: "pointer",
+                transition: "0.2s",
+                "&:hover": {
+                  backgroundColor: "#f5f5f5",
+                },
+              }}
+              onClick={() => {
+                setOpenMasterModal(false);
+                navigate(item.path);
+              }}
+            >
+              {item.icon}
+              <Typography>{item.label}</Typography>
+            </Box>
+          ))}
+
+        </Box>
+      </Grid>
+
+      <Grid item xs={12} md={4}>
+        <Box sx={{ borderRight: "1px solid #ddd", pr: 2 }}>
+
+          {[
+            { label: "Add SIM", path: "/sims", icon: <DeveloperBoardIcon /> },
+            { label: "Add Device", path: "/devices", icon: <MemoryIcon /> },
+            { label: "Add Base", path: "/bases", icon: <HomeIcon /> },
+          ].map((item, index) => (
+            <Box
+              key={index}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                padding: 1.5,
+                borderRadius: 1,
+                cursor: "pointer",
+                transition: "0.2s",
+                "&:hover": {
+                  backgroundColor: "#f5f5f5",
+                },
+              }}
+              onClick={() => {
+                setOpenMasterModal(false);
+                navigate(item.path);
+              }}
+            >
+              {item.icon}
+              <Typography>{item.label}</Typography>
+            </Box>
+          ))}
+
+        </Box>
+      </Grid>
+
+      <Grid item xs={12} md={4}>
+        <Box sx={{ borderRight: "1px solid #ddd", pr: 2 }}>
+
+          {[
+            { label: "Add SIM", path: "/sims", icon: <DeveloperBoardIcon /> },
+            { label: "Add Device", path: "/devices", icon: <MemoryIcon /> },
+            { label: "Add Base", path: "/bases", icon: <HomeIcon /> },
+          ].map((item, index) => (
+            <Box
+              key={index}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                padding: 1.5,
+                borderRadius: 1,
+                cursor: "pointer",
+                transition: "0.2s",
+                "&:hover": {
+                  backgroundColor: "#f5f5f5",
+                },
+              }}
+              onClick={() => {
+                setOpenMasterModal(false);
+                navigate(item.path);
+              }}
+            >
+              {item.icon}
+              <Typography>{item.label}</Typography>
+            </Box>
+          ))}
+
+        </Box>
+      </Grid>
+
+ 
+      {/* <Grid item xs={12} md={4}>
+        <Box sx={{ borderRight: "1px solid #ddd", px: 2 }}>
+
+          {[
+            "Vehicle Master",
+            "Driver Master",
+            "Tracking Config",
+          ].map((item, index) => (
+            <Box
+              key={index}
+              sx={{
+                padding: 1.5,
+                borderRadius: 1,
+                cursor: "pointer",
+                "&:hover": {
+                  backgroundColor: "#f5f5f5",
+                },
+              }}
+            >
+              <Typography>{item}</Typography>
+            </Box>
+          ))}
+
+        </Box>
+      </Grid>
+
+   
+      <Grid item xs={12} md={4}>
+        <Box sx={{ pl: 2 }}>
+
+          {[
+            "User Roles",
+            "Permissions",
+            "Settings",
+          ].map((item, index) => (
+            <Box
+              key={index}
+              sx={{
+                padding: 1.5,
+                borderRadius: 1,
+                cursor: "pointer",
+                "&:hover": {
+                  backgroundColor: "#f5f5f5",
+                },
+              }}
+            >
+              <Typography>{item}</Typography>
+            </Box>
+          ))}
+
+        </Box>
+      </Grid> */}
+
+    </Grid>
+
+  </DialogContent>
+</Dialog>
 
         {/* Logout Confirmation Modal */}
         {isModalOpen && (

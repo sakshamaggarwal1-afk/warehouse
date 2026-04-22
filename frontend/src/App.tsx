@@ -38,6 +38,7 @@ import { toast } from "react-toastify";
 import { API_ERROR_EVENT } from './services/apis/api-error-events';
 
 
+import SimManagement from './pages/SimManagement/SimManagement'
 function App() {
   const defaultProtectedRouteProps: Omit<ProtectedRouteProps, 'outlet'> = {
     authenticationPath: '/login',
@@ -468,6 +469,7 @@ socket.on("vehicle:braking:alert", (data) => {
                <Route path="location-history" element={<LocationHistory />} />
                <Route path="location-simulator" element={<LocationSimulator />} />
                <Route path="analytics" element={<AnalyticsScreen />} />
+               <Route path="sims" element={<SimManagement />} />
             
             </Route>
 

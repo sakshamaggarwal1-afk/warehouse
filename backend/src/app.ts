@@ -5,6 +5,7 @@ import userRoutes from "./routes/userRoutes";
 import vehicleRoutes from "./routes/vehicleRoutes";
 import vehicleLocationRoutes from "./routes/vehicleLocationRoutes";
 import deviceRoutes from "./routes/deviceRoutes";
+import simMasterRoutes from "./routes/simMasterRoutes";
 import { authMiddleware } from "./middleware/authMiddleware";
 import { errorMiddleware } from "./middleware/errorMiddleware";
 import { loggingMiddleware } from "./middleware/loggingMiddleware";
@@ -32,11 +33,13 @@ app.use("/vehicle-locations", vehicleLocationRoutes);
 app.use("/devices", authMiddleware, deviceRoutes);
 app.use("/geofences", authMiddleware, geofenceRoutes);
 
-
+app.use("/sims",authMiddleware,simMasterRoutes)
 app.use("/api/sos", vehicleSOSRoutes);
 app.use((_req, res) => {
   res.status(404).json({ message: "Route not found", code: "NOT_FOUND" });
 });
+
+
 app.use(errorMiddleware);
 
 export default app;
