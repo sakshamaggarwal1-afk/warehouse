@@ -12,7 +12,8 @@ const DeviceManagement = () => {
   const [editOpen, setEditOpen] = useState(false)
   const [editId, setEditId] = useState('')
   const countries = useMemo(() => Country.getAllCountries(), [])
-  const [form, setForm] = useState({
+  const states = useMemo(() => (form.countrycode ? State.getStatesOfCountry(form.countrycode) : []), [form.countrycode])
+const [form, setForm] = useState({
   name: '',
   imei: '',
   simNumber: '',
@@ -31,8 +32,6 @@ const DeviceManagement = () => {
   active: '1',
   createdby: ''
 }) 
-  const states = useMemo(() => (form.countrycode ? State.getStatesOfCountry(form.countrycode) : []), [form?.countrycode])
-
 const [editForm, setEditForm] = useState({
   name: '',
   imei: '',
