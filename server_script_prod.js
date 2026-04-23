@@ -1,0 +1,459 @@
+const net = require('net');
+const fs = require('fs');
+const path = require('path');
+const axios = require('axios');
+const { MongoClient } = require('mongodb');
+
+// ================== 1. CONFIGURATION & CONSTANTS ==================
+const MONGO_URI = "mongodb+srv://nightlfiy:BwZB3m3ze08f8A0p@cluster0.f6fro.mongodb.net/?appName=Cluster0";
+const DB_NAME = "vehicle_monitoring_system";
+const API_BASE = "https://api.impronics.com/army/api/notifications";
+const AUTH_HEADER = {
+  "Content-Type": "application/json",
+  "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5Y2QzMmRlN2ZmM2QwYmI0Njk3YTFmYiIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3NzY5NTIyMzQsImV4cCI6MTc3NzAzODYzNH0.gy-mBQHQ6pombE8_BT7M1dx_CGOvYgjTFQNe48acWPk"
+};
+
+// ================== 2. GLOBAL VARIABLES ==================
+let db, devicesCollection, locationsCollection;
+let vehiclesCollection;
+let geofencesCollection;
+let geofenceCache = [];
+const lastHeartbeatMap = new Map();
+const vehicleGeofenceState = new Map();
+const lastSpeedMap = new Map(); // for braking detection
+
+// ================== 3. LOG FILE SETUP ==================
+const logFilePath = path.join(__dirname, 'ruptela_hex.log');
+const hexLogStream = fs.createWriteStream(logFilePath, { flags: 'a' });
+const imeiLogPath = path.join(__dirname, 'ruptela_imei.log');
+const imeiLogStream = fs.createWriteStream(imeiLogPath, { flags: 'a' });
+const sosLogPath = path.join(__dirname, 'sos.log');
+const sosLogStream = fs.createWriteStream(sosLogPath, { flags: 'a' });
+
+// ================== 4. DATABASE FUNCTIONS ==================
+async function initDB() {
+  const client = new MongoClient(MONGO_URI);
+  await client.connect();
+
+  db = client.db(DB_NAME);
+  devicesCollection = db.collection('devices');
+  locationsCollection = db.collection('vehiclelocations');
+  vehiclesCollection = db.collection('vehicles');
+  geofencesCollection = db.collection('geofences');
+
+  console.log('✅ MongoDB Connected');
+}
+
+async function saveToDB(imei, record) {
+  try {
+    const device = await devicesCollection.findOne({
+      imei: imei.trim()
+    });
+
+    if (!device) {
+      console.log(`⚠️ Device not found for IMEI: ${imei}`);
+      return;
+    }
+
+    const now = new Date();
+
+    const doc = {
+      vehicleId: device.linkedVehicleId,
+      deviceId: imei,
+      time: record.time,
+      latitude: record.latitude,
+      longitude: record.longitude,
+      speed: record.speed,
+      angle: record.angle,
+      ignition: record.ignition,
+      createdBy: "SYSTEM",
+      createdLocalDateTime: now,
+      createdOffset: "+05:30",
+      createdTimezone: "Asia/Calcutta",
+      createdUtcDateTime: now,
+      __v: 0
+    };
+
+    await locationsCollection.insertOne(doc);
+    console.log('💾 Location saved');
+
+  } catch (err) {
+    console.error('❌ DB Error:', err.message);
+  }
+}
+
+// ================== 5. GEOFENCE FUNCTIONS ==================
+async function loadGeofences() {
+  geofenceCache = await geofencesCollection.find({}).toArray();
+  console.log("📦 Geofences loaded:", geofenceCache.length);
+}
+
+function isInsideGeofence(lat, lng, geo) {
+  const distance = getDistanceInMeters(
+    lat,
+    lng,
+    geo.center.latitude,
+    geo.center.longitude
+  );
+  return distance <= geo.radius;
+}
+
+function getDistanceInMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) *
+    Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) *
+    Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+async function checkGeofence(vehicle, record) {
+  try {
+    const geofences = geofenceCache;
+    for (const geo of geofences) {
+      const key = `${vehicle.vehicleId}_${geo._id}`;
+      const wasInside = vehicleGeofenceState.get(key) || false;
+      const isInside = isInsideGeofence(record.latitude, record.longitude, geo);
+
+      if (!wasInside && isInside) {
+        console.log("🟢 GEOFENCE ENTER:", geo.name);
+        await axios.post(`${API_BASE}/geofence-enter`, {
+          vehicleId: vehicle.vehicleId,
+          vehicleNumber: vehicle.vehicleNumber,
+          geofenceId: String(geo._id),
+          geofenceName: geo.name,
+          speed: record.speed,
+          latitude: record.latitude,
+          longitude: record.longitude,
+          time: record.time,
+          source: "live"
+        }, { headers: AUTH_HEADER });
+      }
+
+      if (wasInside && !isInside) {
+        console.log("🔴 GEOFENCE EXIT:", geo.name);
+        await axios.post(`${API_BASE}/geofence-exit`, {
+          vehicleId: vehicle.vehicleId,
+          vehicleNumber: vehicle.vehicleNumber,
+          geofenceId: String(geo._id),
+          geofenceName: geo.name,
+          speed: record.speed,
+          latitude: record.latitude,
+          longitude: record.longitude,
+          time: record.time,
+          source: "live"
+        }, { headers: AUTH_HEADER });
+      }
+
+      vehicleGeofenceState.set(key, isInside);
+    }
+  } catch (err) {
+    console.error("❌ Geofence error:", err.message);
+  }
+}
+
+// ================== 6. ALERT FUNCTIONS ==================
+async function sendOverspeed(vehicle, record) {
+  try {
+    if (!vehicle?.performance?.maxSpeed) return;
+
+    if (record.speed > vehicle.performance.maxSpeed) {
+      console.log("🚨 OVERSPEED ALERT");
+      await axios.post(`${API_BASE}/speed-exceeded`, {
+        vehicleId: vehicle.vehicleId,
+        vehicleNumber: vehicle.vehicleNumber,
+        speed: record.speed,
+        maxSpeed: vehicle.performance.maxSpeed,
+        latitude: record.latitude,
+        longitude: record.longitude,
+        time: record.time,
+        source: "live"
+      }, { headers: AUTH_HEADER });
+    }
+  } catch (err) {
+    console.error("❌ Overspeed API error:", err.message);
+  }
+}
+
+async function sendHarshBraking(vehicle, record, imei) {
+  try {
+    const lastSpeed = lastSpeedMap.get(imei);
+
+    if (lastSpeed !== undefined) {
+      const diff = lastSpeed - record.speed;
+      if (diff > 30) {
+        console.log("🚨 HARSH BRAKING ALERT");
+        await axios.post(`${API_BASE}/harsh-braking`, {
+          vehicleId: vehicle.vehicleId,
+          vehicleNumber: vehicle.vehicleNumber,
+          previousSpeed: lastSpeed,
+          speed: record.speed,
+          latitude: record.latitude,
+          longitude: record.longitude,
+          time: record.time,
+          source: "live"
+        }, { headers: AUTH_HEADER });
+      }
+    }
+    lastSpeedMap.set(imei, record.speed);
+  } catch (err) {
+    console.error("❌ Braking API error:", err.message);
+  }
+}
+
+// ================== 7. PROTOCOL PARSING FUNCTIONS ==================
+function crc16(buffer) {
+  let crc = 0x0000;
+  for (let i = 0; i < buffer.length; i++) {
+    crc ^= buffer[i];
+    for (let j = 0; j < 8; j++) {
+      crc = (crc & 1) ? (crc >> 1) ^ 0x8408 : crc >> 1;
+    }
+  }
+  return crc & 0xffff;
+}
+
+function parseIMEI(buffer) {
+  try {
+    return BigInt('0x' + buffer.toString('hex')).toString();
+  } catch {
+    return null;
+  }
+}
+
+function isValidGPS(record) {
+  return !(
+    record.latitude === -214.7483648 ||
+    record.longitude === -214.7483648 ||
+    record.speed === 65535 ||
+    record.latitude === 0 ||
+    record.longitude === 0
+  );
+}
+
+function parseIO(payload, offset) {
+  let ignition = false;
+  let sos = false;
+
+  function safeRead(size) {
+    if (offset + size > payload.length) {
+      throw new Error("IO overflow");
+    }
+  }
+
+  safeRead(1);
+  const io1Count = payload.readUInt8(offset++);
+  for (let i = 0; i < io1Count; i++) {
+    safeRead(3);
+    const id = payload.readUInt16BE(offset); offset += 2;
+    const value = payload.readUInt8(offset++);
+    console.log("🔌 IO DEBUG → ID:", id, "Value:", value);
+
+    if (id === 409) {
+      ignition = value > 0;
+    }
+
+    if (id === 988 && value === 1) {
+      sos = true;
+      console.log("🚨 SOS BUTTON PRESSED (DIN5 HIGH)");
+      sosLogStream.write(`[${new Date().toISOString()}] SOS SIGNAL → ID: ${id}, Value: ${value}\n`);
+    }
+  }
+
+  safeRead(1);
+  const io2Count = payload.readUInt8(offset++);
+  for (let i = 0; i < io2Count; i++) {
+    safeRead(4);
+    offset += 2;
+    offset += 2;
+  }
+
+  safeRead(1);
+  const io4Count = payload.readUInt8(offset++);
+  for (let i = 0; i < io4Count; i++) {
+    safeRead(6);
+    offset += 2;
+    offset += 4;
+  }
+
+  safeRead(1);
+  const io8Count = payload.readUInt8(offset++);
+  for (let i = 0; i < io8Count; i++) {
+    safeRead(10);
+    offset += 2;
+    offset += 8;
+  }
+
+  return { offset, ignition, sos };
+}
+
+async function parseRecords(payload, imei) {
+  let offset = 0;
+  const recordsLeft = payload.readUInt8(offset++);
+  const recordCount = payload.readUInt8(offset++);
+
+  for (let i = 0; i < recordCount; i++) {
+    try {
+      const timestamp = payload.readUInt32BE(offset); offset += 4;
+      offset += 2;
+      const priority = payload.readUInt8(offset++);
+      const longitude = payload.readInt32BE(offset) / 10000000; offset += 4;
+      const latitude = payload.readInt32BE(offset) / 10000000; offset += 4;
+      const altitude = payload.readInt16BE(offset); offset += 2;
+      const angle = payload.readUInt16BE(offset) / 100; offset += 2;
+      const satellites = payload.readUInt8(offset++);
+      const speed = payload.readUInt16BE(offset); offset += 2;
+      const hdop = payload.readUInt8(offset++);
+      const eventId = payload.readUInt16BE(offset); offset += 2;
+      const date = new Date(timestamp * 1000);
+      const ioResult = parseIO(payload, offset);
+      offset = ioResult.offset;
+
+      const record = {
+        time: date,
+        latitude,
+        longitude,
+        speed,
+        angle,
+        ignition: ioResult.ignition,
+        sos: ioResult.sos
+      };
+
+      console.log("📡 Record:", record);
+
+      if (record.sos) {
+        const device = await devicesCollection.findOne({
+          imei: imei.trim()
+        });
+
+        if (device && device.linkedVehicleId) {
+          console.log("🚨 CALLING SOS API...");
+          sosLogStream.write(`[${new Date().toISOString()}] CALLING SOS API → ${device.linkedVehicleId}\n`);
+
+          try {
+            await axios.post(
+              "https://api.impronics.com/army/api/sos/create",
+              {
+                vehicleId: device.linkedVehicleId
+              },
+              {
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                }
+              }
+            );
+          } catch (err) {
+            console.error("❌ SOS API Error:", err.message);
+          }
+        }
+      }
+
+      if (!isValidGPS(record)) {
+        console.log("⚠️ Skipping invalid GPS data");
+        continue;
+      }
+
+      await updateVehicleHeartbeat(imei);
+      await saveToDB(imei, record);
+
+    } catch (err) {
+      console.error('❌ Record error:', err.message);
+      break;
+    }
+  }
+}
+
+// ================== 8. VEHICLE STATUS FUNCTIONS ==================
+async function updateVehicleHeartbeat(imei) {
+  // Function implementation would go here
+}
+
+function startLiveStatusJob() {
+  setInterval(async () => {
+    try {
+      const threshold = new Date(Date.now() - 20000);
+      await vehiclesCollection.updateMany(
+        {
+          lastSeen: { $lt: threshold },
+          live: true
+        },
+        {
+          $set: { live: false }
+        }
+      );
+    } catch (err) {
+      console.error("❌ Live job error:", err.message);
+    }
+  }, 10000);
+}
+
+// ================== 9. TCP SERVER & NETWORK FUNCTIONS ==================
+const server = net.createServer((socket) => {
+  let tcpBuffer = Buffer.alloc(0);
+  let deviceIMEI = null;
+
+  socket.on('data', async (data) => {
+    tcpBuffer = Buffer.concat([tcpBuffer, data]);
+    hexLogStream.write(data.toString('hex') + '\n');
+
+    while (tcpBuffer.length >= 2) {
+      const packetLength = tcpBuffer.readUInt16BE(0);
+      const totalSize = 2 + packetLength + 2;
+
+      if (tcpBuffer.length < totalSize) break;
+
+      const packet = tcpBuffer.subarray(0, totalSize);
+      tcpBuffer = tcpBuffer.subarray(totalSize);
+
+      const dataForCrc = packet.subarray(2, packet.length - 2);
+      const receivedCrc = packet.readUInt16BE(packet.length - 2);
+
+      if (crc16(dataForCrc) !== receivedCrc) {
+        console.log('⚠️ CRC mismatch');
+        continue;
+      }
+
+      const imei = parseIMEI(packet.subarray(2, 10));
+      const commandId = packet.readUInt8(10);
+      const payload = packet.subarray(11, packet.length - 2);
+
+      if (!deviceIMEI) {
+        deviceIMEI = imei;
+        imeiLogStream.write(`${imei}\n`);
+      }
+
+      switch (commandId) {
+        case 0x44:
+          await parseRecords(payload, imei);
+          socket.write(Buffer.from('0002640113BC', 'hex'));
+          break;
+        case 0x12:
+          socket.write(Buffer.from('00027301CB25', 'hex'));
+          break;
+        case 0x10:
+          socket.write(Buffer.from('00027401862D', 'hex'));
+          break;
+      }
+    }
+  });
+});
+
+// ================== 10. APPLICATION STARTUP ==================
+// Load geofences once
+await loadGeofences();
+
+// Refresh geofences every 30 sec
+setInterval(loadGeofences, 30000);
+
+// Initialize database and start server
+initDB().then(() => {
+  startLiveStatusJob();
+  server.listen(11000, () => {
+    console.log('🚀 Server running on port 11000');
+  });
+});
