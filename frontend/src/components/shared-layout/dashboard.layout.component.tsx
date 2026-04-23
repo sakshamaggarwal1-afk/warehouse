@@ -102,79 +102,35 @@ const MainContent = styled(Box)(({ theme }) => ({
 
 // Sidebar menu structure
 const SIDEBAR_MENUS = [
-  {
-    label: 'User',
-    name: 'User',
-    icon: <PersonIcon fontSize="small" />,
-    path: '/user',
-    section: 'user',
-  },
-  {
-    label: 'Base',
-    name: 'Base',
-    icon: <AddLocationIcon fontSize="small" />,
-    path: '/bases',
-    section: 'master',
-  },
-  
-  {
-    label: 'Vehicle',
-    name: 'Vehicle',
-    //@ts-ignore
-    icon: <DirectionsBusIcon ontSize="small" />,
-    path: '/vehicles',
-    section: 'master',
-  },
-  {
-    label: 'Onboard Devices',
-    name: 'Onboard Devices',
-    icon: <DeveloperBoardIcon fontSize="small" />,
-    path: '/devices',
-    section: 'master',
-  },
-  {
-    label: 'Tracking',
-    name: 'Tracking',
-    icon: <TrackChangesIcon fontSize="small" />,
-    path: '/tracking',
-    section: 'tracking',
-  },
-{
-  label: 'Master',
-  name: 'Master',
-  icon: <MenuBookIcon fontSize="small" />,
-  path: '', 
-  section: 'master',
-},
-  {
-    label: 'Geofence',
-    name: 'Geofence',
-    icon: <PolylineIcon fontSize="small" />,
-    path: '/geofence',
-    section: 'tracking',
-  },
-  {
-    label: 'Location History',
-    name: 'Location History',
-    icon: <TimelineIcon fontSize="small" />,
-    path: '/location-history',
-    section: 'tracking',
-  },
-  // {
-  //   label: 'Location Simulator',
-  //   name: 'Location Sim',
-  //   icon: <MyLocationIcon fontSize="small" />,
-  //   path: '/location-simulator',
-  //   section: 'tracking',
-  // },
-  {
-    label: 'Analytics',
-    name: 'Analytics',
-    icon: <InsightsIcon fontSize="small" />,
-    path: '/analytics',
-    section: 'tracking',
-  },
+  { label: 'Dashboard', name: 'Dashboard', icon: <DashboardIcon fontSize="small" />, path: '/', },
 
+  { label: 'User', name: 'User', icon: <PersonIcon fontSize="small" />, path: '/user' },
+
+  { label: 'Location', name: 'Location', icon: <LocationSearchingIcon fontSize="small" />, path: '/location' },
+
+  { label: 'Base Unit', name: 'Base Unit', icon: <HomeIcon fontSize="small" />, path: '/bases' },
+
+  { label: 'Base Geofencing', name: 'Base Geo', icon: <PolylineIcon fontSize="small" />, path: '/geofence' },
+
+  // { label: 'Location-Base Mapping', name: 'Loc-Base Map', icon: <SyncAltRounded fontSize="small" />, path: '/location-base-mapping' },
+
+  { label: 'Vehicle', name: 'Vehicle', icon: <DirectionsBusIcon fontSize="small" />, path: '/vehicles' },
+
+  { label: 'Device', name: 'Device', icon: <MemoryIcon fontSize="small" />, path: '/devices' },
+
+  { label: 'SIM Master', name: 'SIM Master', icon: <DeveloperBoardIcon fontSize="small" />, path: '/sims' },
+
+  { label: 'Device-SIM Mapping', name: 'Dev-SIM Map', icon: <SyncAltRounded fontSize="small" />, path: '/device-sim-mapping' },
+
+  // { label: 'Vehicle-Device Mapping', name: 'Veh-Dev Map', icon: <SyncAltRounded fontSize="small" />, path: '/vehicle-device-mapping' },
+
+  // { label: 'Base-Vehicle Mapping', name: 'Base-Veh Map', icon: <SyncAltRounded fontSize="small" />, path: '/base-vehicle-mapping' },
+
+  { label: 'Live Tracking', name: 'Live Track', icon: <TrackChangesIcon fontSize="small" />, path: '/tracking' },
+
+  { label: 'Vehicle History', name: 'History', icon: <TimelineIcon fontSize="small" />, path: '/location-history' },
+
+  { label: 'Analytics', name: 'Analytics', icon: <InsightsIcon fontSize="small" />, path: '/analytics' },
 ]
 
 const DashboardLayout = () => {
@@ -298,8 +254,6 @@ const handleMenuClick = (menu: any) => {
                   : theme.palette.action.selected,
               },
             }}
-            //@ts-ignore
-            // @ts-ignore
             onClick={(e) => handleMenuClick(item, e)}
           >
             <ListItemIcon

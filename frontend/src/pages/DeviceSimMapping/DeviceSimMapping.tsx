@@ -29,9 +29,17 @@ const [mappings, setMappings] = useState<any[]>([]);
   
 
   const [form, setForm] = useState({
-    deviceid: '',
-    simid: ''
-  })
+  deviceid: '',
+  simid: '',
+
+  countrycode: '',
+  statecode: '',
+  locationid: '',
+  baseunitid: '',
+
+  active: '1',
+  createdby: ''
+})
 
   //Load all data
   // const load = async () => {
@@ -79,16 +87,22 @@ const [mappings, setMappings] = useState<any[]>([]);
 
     // existing code (UNCHANGED)
     setRows((mapRes || []).map((x: any) => ({
-      id: x._id,
-      device: x.deviceid?.name,
-      imei: x.deviceid?.imei,
-      simid: x.simid?._id,
-      deviceid: x.deviceid?._id,
-      sim: x.simid?.simnumber,
-      location: x.locationid,
-      base: x.baseunitid,
-      active: x.active
-    })))
+  id: x._id,
+  device: x.deviceid?.name,
+  imei: x.deviceid?.imei,
+  sim: x.simid?.simnumber,
+
+  countrycode: x.countrycode,
+  statecode: x.statecode,
+  location: x.locationid,
+  base: x.baseunitid,
+
+  active: x.active,
+  createdby: x.createdby,
+
+  simid: x.simid?._id,
+  deviceid: x.deviceid?._id
+})))
 
     setDevices(deviceRes.items || [])
     setSims(simRes || [])
@@ -126,10 +140,18 @@ if (!form.simid) {
   setError("Please select SIM")
   return
 }
-      await vehicleMonitorService.createDeviceSimMapping({
-        deviceid: form.deviceid,
-        simid: form.simid
-      })
+     await vehicleMonitorService.createDeviceSimMapping({
+  deviceid: form.deviceid,
+  simid: form.simid,
+
+  countrycode: form.countrycode,
+  statecode: form.statecode,
+  locationid: form.locationid,
+  baseunitid: form.baseunitid,
+
+  active: form.active,
+  createdby: form.createdby
+})
 
       setSnack('Mapping created successfully')
       setForm({ deviceid: '', simid: '' })
@@ -160,31 +182,36 @@ if (!form.simid) {
   const mappedSimIds = rows.map(r => r.simid)
   const mappedDeviceIds = (rows || []).map((r: any) => r.deviceid)
 
-  const columns: GridColDef[] = [
-    { field: 'device', headerName: 'Device', flex: 1 },
-    { field: 'imei', headerName: 'IMEI', flex: 1 },
-    { field: 'sim', headerName: 'SIM Number', flex: 1 },
-    { field: 'location', headerName: 'Location', flex: 1 },
-    { field: 'base', headerName: 'Base', flex: 1 },
-    {
-      field: 'active',
-      headerName: 'Status',
-      flex: 1,
-      renderCell: (params) => (params.value ? 'ACTIVE' : 'INACTIVE')
-    },
-    {
-      field: 'actions',
-      headerName: 'Actions',
-      flex: 1,
-      renderCell: ({ row }) => (
-        <Stack direction="row" spacing={1}>
-          <Button size="small" color="error" onClick={() => onDelete(row.id)}>
-            Delete
-          </Button>
-        </Stack>
-      )
-    }
-  ]
+ const columns: GridColDef[] = [
+  { field: 'device', headerName: 'Device', flex: 1 },
+  { field: 'imei', headerName: 'IMEI', flex: 1 },
+  { field: 'sim', headerName: 'SIM Number', flex: 1 },
+
+  { field: 'countrycode', headerName: 'Country', flex: 1 },
+  { field: 'statecode', headerName: 'State', flex: 1 },
+  { field: 'location', headerName: 'Location', flex: 1 },
+  { field: 'base', headerName: 'Base', flex: 1 },
+
+  {
+    field: 'active',
+    headerName: 'Status',
+    flex: 1,
+    renderCell: (params) => (params.value ? 'ACTIVE' : 'INACTIVE')
+  },
+
+  { field: 'createdby', headerName: 'Created By', flex: 1 },
+
+  {
+    field: 'actions',
+    headerName: 'Actions',
+    flex: 1,
+    renderCell: ({ row }) => (
+      <Button size="small" color="error" onClick={() => onDelete(row.id)}>
+        Delete
+      </Button>
+    )
+  }
+]
 
   return (
     <Box sx={{ maxWidth: 1700, mx: 'auto' }}>
@@ -264,6 +291,33 @@ if (!form.simid) {
   )}
               />
             </Grid>
+
+            {/* EXTRA FIELDS */}
+
+<Grid item xs={12} md={2}>
+  <TextField fullWidth label="Country Code"
+    onChange={(e) => setForm({ ...form, countrycode: e.target.value })}/>
+</Grid>
+
+<Grid item xs={12} md={2}>
+  <TextField fullWidth label="State Code"
+    onChange={(e) => setForm({ ...form, statecode: e.target.value })}/>
+</Grid>
+
+<Grid item xs={12} md={2}>
+  <TextField fullWidth label="Location ID"
+    onChange={(e) => setForm({ ...form, locationid: e.target.value })}/>
+</Grid>
+
+<Grid item xs={12} md={2}>
+  <TextField fullWidth label="Base Unit ID"
+    onChange={(e) => setForm({ ...form, baseunitid: e.target.value })}/>
+</Grid>
+
+<Grid item xs={12} md={2}>
+  <TextField fullWidth label="Created By"
+    onChange={(e) => setForm({ ...form, createdby: e.target.value })}/>
+</Grid>
 
             {/* BUTTON */}
             <Grid item xs={12} md={4}>
