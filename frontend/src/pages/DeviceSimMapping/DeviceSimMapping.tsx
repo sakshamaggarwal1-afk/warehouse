@@ -29,9 +29,7 @@ const DeviceSimMapping = () => {
 const [mappings, setMappings] = useState<any[]>([]);
 
   const countries = useMemo(() => Country.getAllCountries(), [])
-  const states = useMemo(() => (form.countrycode ? State.getStatesOfCountry(form.countrycode) : []), [form.countrycode])
 
-  
 
   const [form, setForm] = useState({
   deviceid: '',
@@ -45,6 +43,10 @@ const [mappings, setMappings] = useState<any[]>([]);
   active: '1',
   createdby: ''
 })
+  const states = useMemo(() => (form.countrycode ? State.getStatesOfCountry(form.countrycode) : []), [form.countrycode])
+
+  
+
 
   //Load all data
   // const load = async () => {
