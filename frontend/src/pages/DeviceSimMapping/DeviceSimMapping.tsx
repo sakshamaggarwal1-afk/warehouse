@@ -17,7 +17,7 @@ import { DataGrid, GridColDef } from '@mui/x-data-grid'
 import { Autocomplete } from '@mui/material'
 import { vehicleMonitorService } from '../../services/vehicle-monitor.service'
 import { Country, State } from 'country-state-city'
-
+import { Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material'
 const DeviceSimMapping = () => {
 
 
@@ -27,6 +27,44 @@ const DeviceSimMapping = () => {
   const [snack, setSnack] = useState('')
   const [rows,setRows] = useState<any[]>([])
 const [mappings, setMappings] = useState<any[]>([]);
+
+const [editOpen, setEditOpen] = useState(false)
+const [editId, setEditId] = useState('')
+const [editForm, setEditForm] = useState({
+  deviceid: '',
+  simid: '',
+  countrycode: '',
+  statecode: '',
+  locationid: '',
+  baseunitid: '',
+  active: '1',
+  createdby: ''
+})
+
+const openEdit = (row: any) => {
+  setEditId(row.id)
+
+  setEditForm({
+    deviceid: row.deviceid,
+    simid: row.simid,
+    countrycode: row.countrycode || '',
+    statecode: row.statecode || '',
+    locationid: row.location || '',
+    baseunitid: row.base || '',
+    active: row.active,
+    createdby: row.createdby || ''
+  })
+
+  setEditOpen(true)
+}
+
+const update = async () => {
+  await vehicleMonitorService.updateDeviceSimMapping(editId, editForm)
+
+  setEditOpen(false)
+  setSnack('Mapping updated successfully')
+  load()
+}
 
   const countries = useMemo(() => Country.getAllCountries(), [])
 
@@ -161,7 +199,16 @@ if (!form.simid) {
 })
 
       setSnack('Mapping created successfully')
-      setForm({ deviceid: '', simid: '' })
+      setForm({
+  deviceid: '',
+  simid: '',
+  countrycode: '',
+  statecode: '',
+  locationid: '',
+  baseunitid: '',
+  active: '1',
+  createdby: ''
+})
       load()
 
     }catch (e: any) {
@@ -207,17 +254,17 @@ if (!form.simid) {
   },
 
   { field: 'createdby', headerName: 'Created By', flex: 1 },
-
   {
-    field: 'actions',
-    headerName: 'Actions',
-    flex: 1,
-    renderCell: ({ row }) => (
-      <Button size="small" color="error" onClick={() => onDelete(row.id)}>
-        Delete
-      </Button>
-    )
-  }
+  field: 'actions',
+  headerName: 'Actions',
+  flex: 1,
+  renderCell: ({ row }) => (
+    <Stack direction="row" spacing={1}>
+      <Button size="small" onClick={() => openEdit(row)}>Edit</Button>
+      <Button size="small" color="error" onClick={() => onDelete(row.id)}>Delete</Button>
+    </Stack>
+  )
+}
 ]
 
   return (
@@ -355,6 +402,51 @@ if (!form.simid) {
         </CardContent>
       </Card>
 
+     
+
+<Dialog open={editOpen} onClose={() => setEditOpen(false)} fullWidth maxWidth="sm">
+  <DialogTitle>Edit Mapping</DialogTitle>
+
+  <DialogContent>
+    <Grid container spacing={2} sx={{ mt: 1 }}>
+
+      <Grid item xs={12}>
+        <TextField fullWidth label="Device ID"
+          value={editForm.deviceid}
+          onChange={(e) => setEditForm({ ...editForm, deviceid: e.target.value })}
+        />
+      </Grid>
+
+      <Grid item xs={12}>
+        <TextField fullWidth label="SIM ID"
+          value={editForm.simid}
+          onChange={(e) => setEditForm({ ...editForm, simid: e.target.value })}
+        />
+      </Grid>
+
+      <Grid item xs={12}>
+        <TextField fullWidth label="Country"
+          value={editForm.countrycode}
+          onChange={(e) => setEditForm({ ...editForm, countrycode: e.target.value })}
+        />
+      </Grid>
+
+      <Grid item xs={12}>
+        <TextField fullWidth label="State"
+          value={editForm.statecode}
+          onChange={(e) => setEditForm({ ...editForm, statecode: e.target.value })}
+        />
+      </Grid>
+
+    </Grid>
+  </DialogContent>
+
+  <DialogActions>
+    <Button onClick={() => setEditOpen(false)}>Cancel</Button>
+    <Button variant="contained" onClick={update}>Update</Button>
+  </DialogActions>
+</Dialog>
+
       {/* SNACKBAR */}
       <Snackbar open={!!snack} autoHideDuration={2500} onClose={() => setSnack('')}>
         <MuiAlert severity='success' variant='filled'>
@@ -363,6 +455,7 @@ if (!form.simid) {
       </Snackbar>
 
     </Box>
+    
   )
 }
 

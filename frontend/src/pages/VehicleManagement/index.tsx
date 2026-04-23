@@ -209,12 +209,8 @@ setForm({
   { field: 'vehicleId', headerName: 'Vehicle ID', flex: 1 },
   { field: 'vehicleNumber', headerName: 'Vehicle Number', flex: 1 },
   { field: 'licensePlate', headerName: 'License Plate', flex: 1 },
-  { field: 'type', headerName: 'Type', flex: 1 },
-  { field: 'subType', headerName: 'Sub Type', flex: 1 },
+ 
 
-  // 🔥 MANUFACTURER
-  { field: 'make', headerName: 'Make', flex: 1, valueGetter: (_, row) => row.manufacturer?.name || '-' },
-  { field: 'model', headerName: 'Model', flex: 1, valueGetter: (_, row) => row.manufacturer?.model || '-' },
 
   // 🔥 ENGINE / FUEL
   { field: 'fueltype', headerName: 'Fuel', flex: 1, valueGetter: (_, row) => row.manufacturing?.fuelType || '-' },
@@ -222,9 +218,8 @@ setForm({
   { field: 'chassisnumber', headerName: 'Chassis No', flex: 1, valueGetter: (_, row) => row.manufacturing?.chassisNumber || '-' },
 
   // 🔥 PHYSICAL
-  { field: 'color', headerName: 'Color', flex: 1, valueGetter: (_, row) => row.physical?.color || '-' },
+  // { field: 'color', headerName: 'Color', flex: 1, valueGetter: (_, row) => row.physical?.color || '-' },
   { field: 'loadcapacity', headerName: 'Load', flex: 1, valueGetter: (_, row) => row.physical?.loadCapacity || '-' },
-  { field: 'axles', headerName: 'Axles', flex: 1, valueGetter: (_, row) => row.physical?.axles || '-' },
 
   // 🔥 PERFORMANCE
   { field: 'transmission', headerName: 'Transmission', flex: 1, valueGetter: (_, row) => row.performance?.transmissionType || '-' },
@@ -256,13 +251,13 @@ setForm({
       <Grid item xs={12} md={2}><TextField fullWidth label='License Plate' value={form.licensePlate} onChange={e => setForm({ ...form, licensePlate: e.target.value })} /></Grid>
       {/* 🔥 NEW FIELDS START */}
 
-<Grid item xs={12} md={2}>
+{/* <Grid item xs={12} md={2}>
   <TextField fullWidth label='Make' onChange={e => setForm({ ...form, make: e.target.value })}/>
-</Grid>
+</Grid> */}
 
-<Grid item xs={12} md={2}>
+{/* <Grid item xs={12} md={2}>
   <TextField fullWidth label='Model' onChange={e => setForm({ ...form, model: e.target.value })}/>
-</Grid>
+</Grid> */}
 
 <Grid item xs={12} md={2}>
   <TextField fullWidth label='Fuel Type' onChange={e => setForm({ ...form, fueltype: e.target.value })}/>
@@ -275,18 +270,18 @@ setForm({
 <Grid item xs={12} md={2}>
   <TextField fullWidth label='Chassis Number' onChange={e => setForm({ ...form, chassisnumber: e.target.value })}/>
 </Grid>
-
+{/* 
 <Grid item xs={12} md={2}>
   <TextField fullWidth label='Color' onChange={e => setForm({ ...form, color: e.target.value })}/>
-</Grid>
+</Grid> */}
 
 <Grid item xs={12} md={2}>
   <TextField fullWidth label='Load Capacity' onChange={e => setForm({ ...form, loadcapacity: e.target.value })}/>
 </Grid>
 
-<Grid item xs={12} md={2}>
+{/* <Grid item xs={12} md={2}>
   <TextField fullWidth label='No. of Axles' onChange={e => setForm({ ...form, noofaxles: e.target.value })}/>
-</Grid>
+</Grid> */}
 
 <Grid item xs={12} md={2}>
   <TextField fullWidth label='Transmission' onChange={e => setForm({ ...form, transmissiontype: e.target.value })}/>
