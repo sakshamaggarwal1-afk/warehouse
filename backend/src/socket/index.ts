@@ -228,7 +228,7 @@ export const initSocket = (server: HttpServer): Server => {
         await  vehicleService.byId (doc.vehicleId);
        
        
-      await processVehicleEvents(doc, vehicleDoc,vehicleDoc?.vehicleNumber);
+      // await processVehicleEvents(doc, vehicleDoc,vehicleDoc?.vehicleNumber);
     });
 
     socket.on("disconnect", async () => {
