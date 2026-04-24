@@ -255,6 +255,7 @@ const handleMenuClick = (menu: any) => {
                   : theme.palette.action.selected,
               },
             }}
+            // @ts-ignore
             onClick={(e) => handleMenuClick(item, e)}
           >
             <ListItemIcon

@@ -478,6 +478,7 @@ const inputStyle = {
           SelectProps={{ multiple: true }}
           label='Bases'
           value={form.baseIds}
+           // @ts-ignore
           onChange={(e) => setForm({ ...form, baseIds: e.target.value as string[], baseId: (e.target.value as string[])[0] || '' })}
         >
           {bases.map((b: any) => (

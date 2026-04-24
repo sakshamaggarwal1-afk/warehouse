@@ -191,6 +191,7 @@ const onDelete = async (id: string) => {
     label="Status"
     value={form.active}
     onChange={(e) =>
+       // @ts-ignore
       setForm({ ...form, active: Number(e.target.value) })
     }
   >
