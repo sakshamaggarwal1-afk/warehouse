@@ -2,6 +2,7 @@ const net = require('net');
 const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
+const { ObjectId } = require('mongodb');
 const { MongoClient } = require('mongodb');
 
 // ================== 1. CONFIGURATION & CONSTANTS ==================
@@ -114,15 +115,34 @@ function getDistanceInMeters(lat1, lon1, lat2, lon2) {
 async function checkGeofence(vehicle, record) {
   try {
     const geofences = geofenceCache;
-    for (const geo of geofences) {
-      const key = `${vehicle.vehicleId}_${geo._id}`;
-      const wasInside = vehicleGeofenceState.get(key) || false;
-      const isInside = isInsideGeofence(record.latitude, record.longitude, geo);
 
+    for (const geo of geofences) {
+      const key = `${vehicle._id.toString()}_${geo._id}`;
+
+      // ✅ FIRST calculate
+      const isInside = isInsideGeofence(
+        record.latitude,
+        record.longitude,
+        geo
+      );
+
+      // ✅ THEN read previous state
+      const wasInside = vehicleGeofenceState.has(key)
+        ? vehicleGeofenceState.get(key)
+        : null;
+
+      // ✅ First time → just initialize state (no API call)
+      if (wasInside === null) {
+        vehicleGeofenceState.set(key, isInside);
+        continue;
+      }
+
+      // ✅ ENTER
       if (!wasInside && isInside) {
         console.log("🟢 GEOFENCE ENTER:", geo.name);
+
         await axios.post(`${API_BASE}/geofence-enter`, {
-          vehicleId: vehicle.vehicleId,
+          vehicleId: vehicle._id.toString(),
           vehicleNumber: vehicle.vehicleNumber,
           geofenceId: String(geo._id),
           geofenceName: geo.name,
@@ -134,10 +154,12 @@ async function checkGeofence(vehicle, record) {
         }, { headers: AUTH_HEADER });
       }
 
+      // ✅ EXIT
       if (wasInside && !isInside) {
         console.log("🔴 GEOFENCE EXIT:", geo.name);
+
         await axios.post(`${API_BASE}/geofence-exit`, {
-          vehicleId: vehicle.vehicleId,
+          vehicleId: vehicle._id.toString(),
           vehicleNumber: vehicle.vehicleNumber,
           geofenceId: String(geo._id),
           geofenceName: geo.name,
@@ -149,10 +171,12 @@ async function checkGeofence(vehicle, record) {
         }, { headers: AUTH_HEADER });
       }
 
+      // ✅ Update state
       vehicleGeofenceState.set(key, isInside);
     }
+
   } catch (err) {
-    console.error("❌ Geofence error:", err.message);
+    console.error("❌ Geofence error:", err.response?.data || err.message);
   }
 }
 
@@ -164,7 +188,7 @@ async function sendOverspeed(vehicle, record) {
     if (record.speed > vehicle.performance.maxSpeed) {
       console.log("🚨 OVERSPEED ALERT");
       await axios.post(`${API_BASE}/speed-exceeded`, {
-        vehicleId: vehicle.vehicleId,
+        vehicleId:vehicle._id.toString(),
         vehicleNumber: vehicle.vehicleNumber,
         speed: record.speed,
         maxSpeed: vehicle.performance.maxSpeed,
@@ -188,7 +212,7 @@ async function sendHarshBraking(vehicle, record, imei) {
       if (diff > 30) {
         console.log("🚨 HARSH BRAKING ALERT");
         await axios.post(`${API_BASE}/harsh-braking`, {
-          vehicleId: vehicle.vehicleId,
+          vehicleId: vehicle._id.toString(),
           vehicleNumber: vehicle.vehicleNumber,
           previousSpeed: lastSpeed,
           speed: record.speed,
@@ -295,6 +319,22 @@ async function parseRecords(payload, imei) {
   let offset = 0;
   const recordsLeft = payload.readUInt8(offset++);
   const recordCount = payload.readUInt8(offset++);
+ 
+  const device = await devicesCollection.findOne({ imei: imei.trim() });
+
+if (!device || !device.linkedVehicleId) {
+  console.log("⚠️ Device not linked");
+  return;
+}
+
+const vehicle = await vehiclesCollection.findOne({
+  _id: new ObjectId(device.linkedVehicleId)
+});
+
+if (!vehicle) {
+  console.log("⚠️ Vehicle not found");
+  return;
+}
 
   for (let i = 0; i < recordCount; i++) {
     try {
@@ -326,10 +366,7 @@ async function parseRecords(payload, imei) {
       console.log("📡 Record:", record);
 
       if (record.sos) {
-        const device = await devicesCollection.findOne({
-          imei: imei.trim()
-        });
-
+      
         if (device && device.linkedVehicleId) {
           console.log("🚨 CALLING SOS API...");
           sosLogStream.write(`[${new Date().toISOString()}] CALLING SOS API → ${device.linkedVehicleId}\n`);
@@ -361,7 +398,30 @@ async function parseRecords(payload, imei) {
       await updateVehicleHeartbeat(imei);
       await saveToDB(imei, record);
 
+      // ✅ FETCH VEHICLE (REQUIRED FOR ALERTS)
+
+
+const vehicle = await vehiclesCollection.findOne({
+  
+    _id: new ObjectId(device.linkedVehicleId)
+});
+
+if (!vehicle) {
+  console.log("⚠️ Vehicle not found in DB");
+  continue;
+}
+
+// ✅ GEOFENCE CHECK
+await checkGeofence(vehicle, record);
+
+// ✅ OVERSPEED
+await sendOverspeed(vehicle, record);
+
+// ✅ HARSH BRAKING
+await sendHarshBraking(vehicle, record, imei);
+
     } catch (err) {
+      console.log(err)
       console.error('❌ Record error:', err.message);
       break;
     }
@@ -370,9 +430,26 @@ async function parseRecords(payload, imei) {
 
 // ================== 8. VEHICLE STATUS FUNCTIONS ==================
 async function updateVehicleHeartbeat(imei) {
-  // Function implementation would go here
-}
+  try {
+    const device = await devicesCollection.findOne({ imei: imei.trim() });
 
+    if (!device || !device.linkedVehicleId) return;
+
+    await vehiclesCollection.updateOne(
+   
+
+       { _id: new ObjectId(device.linkedVehicleId)},
+      {
+        $set: {
+          lastSeen: new Date(),
+          live: true
+        }
+      }
+    );
+  } catch (err) {
+    console.error("❌ Heartbeat error:", err.message);
+  }
+}
 function startLiveStatusJob() {
   setInterval(async () => {
     try {
@@ -399,7 +476,9 @@ const server = net.createServer((socket) => {
 
   socket.on('data', async (data) => {
     tcpBuffer = Buffer.concat([tcpBuffer, data]);
-    hexLogStream.write(data.toString('hex') + '\n');
+
+    const now = new Date().toISOString(); // ✅ timestamp
+    hexLogStream.write(`[${now}] RAW: ${data.toString('hex')}\n`);
 
     while (tcpBuffer.length >= 2) {
       const packetLength = tcpBuffer.readUInt16BE(0);
@@ -410,11 +489,13 @@ const server = net.createServer((socket) => {
       const packet = tcpBuffer.subarray(0, totalSize);
       tcpBuffer = tcpBuffer.subarray(totalSize);
 
+      const packetTime = new Date().toISOString(); // ✅ per-packet timestamp
+
       const dataForCrc = packet.subarray(2, packet.length - 2);
       const receivedCrc = packet.readUInt16BE(packet.length - 2);
 
       if (crc16(dataForCrc) !== receivedCrc) {
-        console.log('⚠️ CRC mismatch');
+        console.log(`[${packetTime}] ⚠️ CRC mismatch`);
         continue;
       }
 
@@ -424,35 +505,49 @@ const server = net.createServer((socket) => {
 
       if (!deviceIMEI) {
         deviceIMEI = imei;
-        imeiLogStream.write(`${imei}\n`);
+        imeiLogStream.write(`[${packetTime}] IMEI: ${imei}\n`);
       }
+
+      console.log(
+        `[${packetTime}] IMEI: ${imei}, CMD: 0x${commandId.toString(16)}`
+      );
 
       switch (commandId) {
         case 0x44:
           await parseRecords(payload, imei);
           socket.write(Buffer.from('0002640113BC', 'hex'));
+          console.log(`[${packetTime}] Sent ACK for 0x44`);
           break;
+
         case 0x12:
           socket.write(Buffer.from('00027301CB25', 'hex'));
+          console.log(`[${packetTime}] Sent ACK for 0x12`);
           break;
+
         case 0x10:
           socket.write(Buffer.from('00027401862D', 'hex'));
+          console.log(`[${packetTime}] Sent ACK for 0x10`);
           break;
       }
     }
   });
+
+  socket.on('close', () => {
+    console.log(`[${new Date().toISOString()}] 🔌 Connection closed`);
+  });
+
+  socket.on('error', (err) => {
+    console.error(`[${new Date().toISOString()}] ❌ Socket error:`, err.message);
+  });
 });
 
 // ================== 10. APPLICATION STARTUP ==================
-// Load geofences once
-await loadGeofences();
+initDB().then(async () => {
+  await loadGeofences(); // ✅ AFTER DB CONNECT
+  setInterval(loadGeofences, 30000);
 
-// Refresh geofences every 30 sec
-setInterval(loadGeofences, 30000);
-
-// Initialize database and start server
-initDB().then(() => {
   startLiveStatusJob();
+
   server.listen(11000, () => {
     console.log('🚀 Server running on port 11000');
   });
