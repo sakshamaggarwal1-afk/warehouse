@@ -415,11 +415,11 @@ socket.on("vehicle:braking:alert", (data) => {
         <CssBaseline />
         {/* <LoaderBackdrop /> */}
         {/* <Message /> */}
-        <ToastContainer
+       <ToastContainer
   position="top-center"
-  autoClose={false} // 
-  closeOnClick={false}
-  draggable={false}
+  autoClose={10000} 
+  closeOnClick
+  draggable
 />
         <CustomSnackbar />
         <InactivityWarningModal
