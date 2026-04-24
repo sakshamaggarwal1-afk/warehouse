@@ -206,10 +206,10 @@ async function sendOverspeed(vehicle, record) {
 async function sendHarshBraking(vehicle, record, imei) {
   try {
     const lastSpeed = lastSpeedMap.get(imei);
-
+    let harshbraking_threshold=vehicle?.performance?.harshBraking||0;
     if (lastSpeed !== undefined) {
       const diff = lastSpeed - record.speed;
-      if (diff > 30) {
+      if (diff > harshbraking_threshold) {
         console.log("🚨 HARSH BRAKING ALERT");
         await axios.post(`${API_BASE}/harsh-braking`, {
           vehicleId: vehicle._id.toString(),
