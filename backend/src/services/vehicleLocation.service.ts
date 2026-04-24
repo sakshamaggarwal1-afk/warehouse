@@ -404,45 +404,53 @@ const sosLogs = await VehicleSOS.find({
     ]).allowDiskUse(true);
   }
 
-  async getLatestLocationsOfAllVehicles() {
-    return VehicleLocation.aggregate([
-      { $sort: { vehicleId: 1, time: -1 } },
-      {
-        $group: {
-          _id: "$vehicleId",
-          vehicleId: { $first: "$vehicleId" },
-          latitude: { $first: "$latitude" },
-          longitude: { $first: "$longitude" },
-          speed: { $first: "$speed" },
-          ignition: { $first: "$ignition" },
-          time: { $first: "$time" },
-          angle: { $first: "$angle" },
-          source: { $first: "$source" },
-        },
+ async getLatestLocationsOfAllVehicles() {
+  return VehicleLocation.aggregate([
+    { $sort: { vehicleId: 1, time: -1 } },
+    {
+      $group: {
+        _id: "$vehicleId",
+        vehicleId: { $first: "$vehicleId" },
+        latitude: { $first: "$latitude" },
+        longitude: { $first: "$longitude" },
+        speed: { $first: "$speed" },
+        ignition: { $first: "$ignition" },
+        time: { $first: "$time" },
+        angle: { $first: "$angle" },
+        source: { $first: "$source" },
       },
-      {
-        $lookup: {
-          from: "vehicles",
-          localField: "vehicleId",
-          foreignField: "_id",
-          as: "vehicleData",
-        },
+    },
+    {
+      $lookup: {
+        from: "vehicles",
+        localField: "vehicleId",
+        foreignField: "_id",
+        as: "vehicleData",
       },
-      {
-        $unwind: {
-          path: "$vehicleData",
-          preserveNullAndEmptyArrays: true,
-        },
+    },
+    {
+      $unwind: {
+        path: "$vehicleData",
+        preserveNullAndEmptyArrays: false,
       },
-      {
-        $addFields: {
-          vehicleNumber: "$vehicleData.vehicleNumber",
-          live: "$vehicleData.live",
-          lastSeen: "$vehicleData.lastSeen",
-        },
+    },
+    {
+      $match: {
+        "vehicleData.status.isActive": true
+      }
+    },
+    {
+      $addFields: {
+        vehicleNumber: "$vehicleData.vehicleNumber",
+        live: "$vehicleData.live",
+        lastSeen: "$vehicleData.lastSeen",
       },
-    ]).allowDiskUse(true);
-  }
+    },
+  ]).allowDiskUse(true);
+}
+
+
+  
 
 
 //   async getTimeline(params) {

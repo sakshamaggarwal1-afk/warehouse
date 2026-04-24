@@ -37,9 +37,13 @@ export class VehicleService {
     } as never);
   }
 
-  remove(id: string) {
-    return Vehicle.findByIdAndDelete(id);
-  }
+ remove(id: string) {
+  return Vehicle.findByIdAndUpdate(
+    id,
+    { "status.isActive": false },
+    { new: true }
+  );
+}
 }
 
 export const vehicleService = new VehicleService();
