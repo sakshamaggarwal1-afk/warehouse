@@ -404,9 +404,13 @@ const sosLogs = await VehicleSOS.find({
     ]).allowDiskUse(true);
   }
 
- async getLatestLocationsOfAllVehicles() {
+
+
+async getLatestLocationsOfAllVehicles() {
   return VehicleLocation.aggregate([
-    { $sort: { vehicleId: 1, time: -1 } },
+    {
+      $sort: { vehicleId: 1, time: -1 }, // latest first per vehicle
+    },
     {
       $group: {
         _id: "$vehicleId",
@@ -429,18 +433,23 @@ const sosLogs = await VehicleSOS.find({
       },
     },
     {
-      $unwind: {
-        path: "$vehicleData",
-        preserveNullAndEmptyArrays: false,
-      },
+      $unwind: "$vehicleData",
     },
     {
       $match: {
-        "vehicleData.status.isActive": true
-      }
+        "vehicleData.status.isActive": true,
+      },
     },
     {
-      $addFields: {
+      $project: {
+        vehicleId: 1,
+        latitude: 1,
+        longitude: 1,
+        speed: 1,
+        ignition: 1,
+        time: 1,
+        angle: 1,
+        source: 1,
         vehicleNumber: "$vehicleData.vehicleNumber",
         live: "$vehicleData.live",
         lastSeen: "$vehicleData.lastSeen",

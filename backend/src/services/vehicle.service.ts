@@ -37,12 +37,8 @@ export class VehicleService {
     } as never);
   }
 
- remove(id: string) {
-  return Vehicle.findByIdAndUpdate(
-    id,
-    { "status.isActive": false },
-    { new: true }
-  );
+async remove(id: string) {
+  return Vehicle.findByIdAndDelete(id);
 }
 }
 
