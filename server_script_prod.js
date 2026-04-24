@@ -8,7 +8,7 @@ const { MongoClient } = require('mongodb');
 // ================== 1. CONFIGURATION & CONSTANTS ==================
 const MONGO_URI = "mongodb+srv://nightlfiy:BwZB3m3ze08f8A0p@cluster0.f6fro.mongodb.net/?appName=Cluster0";
 const DB_NAME = "vehicle_monitoring_system";
-const API_BASE = "https://api.impronics.com/army/api/notifications";
+const API_BASE = "https://api.impronics.com/army/notifications";
 const AUTH_HEADER = {
   "Content-Type": "application/json",
   "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5Y2QzMmRlN2ZmM2QwYmI0Njk3YTFmYiIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3NzY5NTIyMzQsImV4cCI6MTc3NzAzODYzNH0.gy-mBQHQ6pombE8_BT7M1dx_CGOvYgjTFQNe48acWPk"
