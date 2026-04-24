@@ -205,13 +205,19 @@ setEditForm({
   <TextField fullWidth label='Base Unit ID' onChange={e => setForm({ ...form, baseunitid: e.target.value })} />
 </Grid>
 
-<Grid item xs={12} md={3}>
-  <TextField fullWidth label='Created By' onChange={e => setForm({ ...form, createdby: e.target.value })} />
-</Grid>
+{/* <Grid item xs={12} md={3}>
+  <TextField fullWidth label='Created By' on delte anf vchsanhr it by change it by  onChange={e => setForm({ ...form, createdby: e.target.value })} />
+</Grid> */}
 
-<Grid item xs={12} md={3}>
+{/* <Grid item xs={12} md={3}>
   <TextField fullWidth label='Active (1/0)' onChange={e => setForm({ ...form, active: e.target.value })} />
-</Grid><Grid item xs={12} md={3}><Button fullWidth variant='contained' sx={{ height: '56px' }} onClick={create}>Onboard Device</Button></Grid></Grid></CardContent></Card>
+</Grid> */}
+
+{/* <Grid item xs={12} md={3}>
+  <TextField fullWidth label='Active (1/0)' onChange={e => setForm({ ...form, active: e.target.value })} />
+</Grid> */}
+
+<Grid item xs={12} md={3}><Button fullWidth variant='contained' sx={{ height: '56px' }} onClick={create}>Onboard Device</Button></Grid></Grid></CardContent></Card>
       <Card><CardContent><div style={{ height: 420 }}><DataGrid rows={rows} columns={cols} /></div></CardContent></Card>
 
       <Dialog sx={{

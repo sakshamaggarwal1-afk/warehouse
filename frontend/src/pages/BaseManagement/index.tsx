@@ -184,7 +184,20 @@ const onDelete = async (id: string) => {
             <Grid item xs={12} md={2}><TextField fullWidth label='Base Unit Number' value={form.baseunitnumber} onChange={e => setForm({ ...form, baseunitnumber: e.target.value })} /></Grid>
             <Grid item xs={12} md={2}><TextField fullWidth label='Country Code' value={form.countrycode} onChange={e => setForm({ ...form, countrycode: e.target.value })} /></Grid>
             <Grid item xs={12} md={2}><TextField fullWidth label='State Code' value={form.statecode} onChange={e => setForm({ ...form, statecode: e.target.value })} /></Grid>
-            <Grid item xs={12} md={2}><TextField fullWidth label='Active (1/0)' value={form.active} onChange={e => setForm({ ...form, active: e.target.value })} /></Grid>
+            <Grid item xs={12} md={3}>
+  <TextField
+    fullWidth
+    select
+    label="Status"
+    value={form.active}
+    onChange={(e) =>
+      setForm({ ...form, active: Number(e.target.value) })
+    }
+  >
+    <MenuItem value={1}>ACTIVE</MenuItem>
+    <MenuItem value={0}>INACTIVE</MenuItem>
+  </TextField>
+</Grid>
             <Grid item xs={12} md={4}>
               <TextField fullWidth select label='Geofence' value={form.geofenceId} onChange={e => setForm({ ...form, geofenceId: e.target.value })}>
                 <MenuItem value=''>None</MenuItem>

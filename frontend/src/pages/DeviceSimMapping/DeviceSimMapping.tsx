@@ -253,7 +253,7 @@ if (!form.simid) {
     renderCell: (params) => (params.value ? 'ACTIVE' : 'INACTIVE')
   },
 
-  { field: 'createdby', headerName: 'Created By', flex: 1 },
+  // { field: 'createdby', headerName: 'Created By', flex: 1 },
   {
   field: 'actions',
   headerName: 'Actions',
@@ -372,10 +372,10 @@ if (!form.simid) {
     onChange={(e) => setForm({ ...form, baseunitid: e.target.value })}/>
 </Grid>
 
-<Grid item xs={12} md={2}>
+{/* <Grid item xs={12} md={2}>
   <TextField fullWidth label="Created By"
     onChange={(e) => setForm({ ...form, createdby: e.target.value })}/>
-</Grid>
+</Grid> */}
 
             {/* BUTTON */}
             <Grid item xs={12} md={4}>
