@@ -81,6 +81,12 @@ const UserManagementApi = () => {
   const createCities = useMemo(() => (form.countrycode && form.statecode ? City.getCitiesOfState(form.countrycode, form.statecode) : []), [form.countrycode, form.statecode])
 
   const create = async () => {
+    const err = validate(form)
+
+  if (Object.keys(err).length > 0) {
+    setSnack('Enter 10 Digit mobile number')
+    return
+  }
     await vehicleMonitorService.createUser({
   username: form.username,
   password: form.password,
@@ -217,6 +223,16 @@ setForm({
     load()
   }
 
+  const validate = (data: any) => {
+  const err: any = {}
+
+  if (!data.mobile) err.mobile = 'Mobile is required'
+  else if (!/^[0-9]{10}$/.test(data.mobile))
+    err.mobile = 'Mobile must be exactly 10 digits'
+
+  return err
+}
+
   const columns: GridColDef[] = [
     { field: 'username', headerName: 'Username', flex: 1 },
     { field: 'role', headerName: 'Role', flex: 1 },
@@ -253,8 +269,16 @@ setForm({
 
       {/* PERSONAL */}
       <Grid item xs={12} md={3}>
-        <TextField fullWidth label='Gender' value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })} />
-      </Grid>
+<TextField
+  fullWidth
+  select
+  label='Gender'
+  value={form.gender}
+  onChange={(e) => setForm({ ...form, gender: e.target.value })}
+>
+  <MenuItem value='MALE'>Male</MenuItem>
+  <MenuItem value='FEMALE'>Female</MenuItem>
+</TextField>      </Grid>
 
       <Grid item xs={12} md={3}>
         <TextField fullWidth type='date' label='DOB' InputLabelProps={{ shrink: true }} value={form.dob} onChange={(e) => setForm({ ...form, dob: e.target.value })} />
@@ -262,12 +286,35 @@ setForm({
 
       {/* CONTACT */}
       <Grid item xs={12} md={3}>
-        <TextField fullWidth label='Phone Code' value={form.phonecode} onChange={(e) => setForm({ ...form, phonecode: e.target.value })} />
-      </Grid>
+<TextField
+  fullWidth
+  select
+  label='Phone Code'
+  value={form.phonecode}
+  onChange={(e) => setForm({ ...form, phonecode: e.target.value })}
+>
+  {countries.map((c) => (
+    <MenuItem key={c.isoCode} value={`+${c.phonecode}`}>
+      {c.name} (+{c.phonecode})
+    </MenuItem>
+  ))}
+</TextField>      </Grid>
 
-      <Grid item xs={12} md={3}>
-        <TextField fullWidth label='Mobile' value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
-      </Grid>
+     
+<Grid item xs={12} md={3}>
+  <TextField
+    fullWidth
+    label='Mobile'
+    value={form.mobile}
+    onChange={(e) => {
+      const val = e.target.value.replace(/\D/g, '') // only numbers
+      if (val.length <= 10) {
+        setForm({ ...form, mobile: val })
+      }
+    }}
+    inputProps={{ maxLength: 10 }}
+  />
+</Grid>      
 
       <Grid item xs={12} md={3}>
         <TextField fullWidth label='Email' value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
@@ -384,8 +431,20 @@ setForm({
             <Grid item xs={12} md={6}><TextField fullWidth select label='Role' value={editForm.role} onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}><MenuItem value='ADMIN'>ADMIN</MenuItem><MenuItem value='DRIVER'>DRIVER</MenuItem><MenuItem value='OPERATOR'>OPERATOR</MenuItem></TextField></Grid>
             <Grid item xs={12} md={6}><TextField fullWidth label='First Name' value={editForm.first} onChange={(e) => setEditForm({ ...editForm, first: e.target.value })} /></Grid>
             <Grid item xs={12} md={6}><TextField fullWidth label='Last Name' value={editForm.last} onChange={(e) => setEditForm({ ...editForm, last: e.target.value })} /></Grid>
-            <Grid item xs={12} md={6}><TextField fullWidth label='Mobile' value={editForm.mobile} onChange={(e) => setEditForm({ ...editForm, mobile: e.target.value })} /></Grid>
-            <Grid item xs={12} md={6}><TextField fullWidth label='Email' value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} /></Grid>
+<Grid item xs={12} md={6}>
+  <TextField
+    fullWidth
+    label='Mobile'
+    value={editForm.mobile}
+    onChange={(e) => {
+      const val = e.target.value.replace(/\D/g, '')
+      if (val.length <= 10) {
+        setEditForm({ ...editForm, mobile: val })
+      }
+    }}
+    inputProps={{ maxLength: 10 }}
+  />
+</Grid>            <Grid item xs={12} md={6}><TextField fullWidth label='Email' value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} /></Grid>
             <Grid item xs={12} md={6}><TextField fullWidth select SelectProps={{ multiple: true }} label='Bases' value={editForm.baseIds} onChange={(e) => setEditForm({ ...editForm, baseIds: e.target.value as string[], baseId: (e.target.value as string[])[0] || '' })}>{bases.map((b: any) => <MenuItem key={b._id} value={b._id}>{b.name}</MenuItem>)}</TextField></Grid>
             <Grid item xs={12} md={6}><TextField fullWidth select label='Location' value={editForm.locationid} onChange={(e) => setEditForm({ ...editForm, locationid: e.target.value })}>{locations.map((l: any) => <MenuItem key={l._id} value={l._id}>{l.name} ({l.city})</MenuItem>)}</TextField></Grid>
             <Grid item xs={12} md={6}><TextField fullWidth label='Status' value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })} /></Grid>

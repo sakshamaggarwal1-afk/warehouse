@@ -20,16 +20,6 @@ import { Country, State } from 'country-state-city'
 import { Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material'
 const DeviceSimMapping = () => {
 
-
-  const [devices, setDevices] = useState<any[]>([])
-  const [sims, setSims] = useState<any[]>([])
-  const [error, setError] = useState('')
-  const [snack, setSnack] = useState('')
-  const [rows,setRows] = useState<any[]>([])
-const [mappings, setMappings] = useState<any[]>([]);
-
-const [editOpen, setEditOpen] = useState(false)
-const [editId, setEditId] = useState('')
 const [editForm, setEditForm] = useState({
   deviceid: '',
   simid: '',
@@ -40,6 +30,16 @@ const [editForm, setEditForm] = useState({
   active: '1',
   createdby: ''
 })
+  const [devices, setDevices] = useState<any[]>([])
+  const [sims, setSims] = useState<any[]>([])
+  const [error, setError] = useState('')
+  const [snack, setSnack] = useState('')
+  const [rows,setRows] = useState<any[]>([])
+const [mappings, setMappings] = useState<any[]>([]);
+
+const [editOpen, setEditOpen] = useState(false)
+const [editId, setEditId] = useState('')
+
 
 const openEdit = (row: any) => {
   setEditId(row.id)
@@ -66,10 +66,6 @@ const update = async () => {
   load()
 }
 
-  const countries = useMemo(() => Country.getAllCountries(), [])
-  const states = useMemo(() => (form.countrycode ? State.getStatesOfCountry(form.countrycode) : []), [form.countrycode])
-
-  
 
   const [form, setForm] = useState({
   deviceid: '',
@@ -83,6 +79,12 @@ const update = async () => {
   active: '1',
   createdby: ''
 })
+
+
+  const countries = useMemo(() => Country.getAllCountries(), [])
+  const states = useMemo(() => (form.countrycode ? State.getStatesOfCountry(form.countrycode) : []), [form.countrycode])
+
+  
 
   //Load all data
   // const load = async () => {
