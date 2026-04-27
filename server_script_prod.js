@@ -265,6 +265,51 @@ async function sendHarshBraking(vehicle, record, imei) {
     console.error("❌ Braking API error:", err.message);
   }
 }
+async function sendAccident(vehicle, record, imei) {
+  try {
+   
+
+    // thresholds from DB
+    const pitchThreshold = vehicle?.performance?.highPitch || 0;
+    const rollThreshold = vehicle?.performance?.highRoll || 0;
+
+    const currentPitch = record.pitch || 0;
+    const currentRoll = record.roll || 0;
+
+  
+
+    // ================= ACCIDENT CHECK =================
+    if (
+      Math.abs(currentPitch) > pitchThreshold ||
+      Math.abs(currentRoll) > rollThreshold
+    ) {
+      console.log("🚨 ACCIDENT DETECTED (Pitch/Roll)");
+
+      await axios.post(
+        `${API_BASE}/vehicle-accident`,
+        {
+          vehicleId: vehicle._id.toString(),
+          vehicleNumber: vehicle.vehicleNumber,
+          pitch: currentPitch,
+          roll: currentRoll,
+          thresholdPitch: pitchThreshold,
+          thresholdRoll: rollThreshold,
+          latitude: record.latitude,
+          longitude: record.longitude,
+          time: record.time,
+          source: "live"
+        },
+        { headers: AUTH_HEADER }
+      );
+    }
+
+    // update last speed
+    lastSpeedMap.set(imei, record.speed);
+
+  } catch (err) {
+    console.error("❌ Accident API error:", err.message);
+  }
+}
 
 // ================== 7. PROTOCOL PARSING FUNCTIONS ==================
 function crc16(buffer) {
@@ -400,13 +445,7 @@ if (!vehicle) {
 
       const { accelX, accelY, accelZ } = ioResult;
 
-if (accelX || accelY || accelZ) {
-  const { roll, pitch } = calculateRollPitch(accelX, accelY, accelZ);
 
-  console.log("📐 Vehicle Orientation:");
-  console.log("➡️ Roll:", roll, "°");
-  console.log("➡️ Pitch:", pitch, "°");
-}
       const record = {
         time: date,
         latitude,
@@ -414,7 +453,9 @@ if (accelX || accelY || accelZ) {
         speed,
         angle,
         ignition: ioResult.ignition,
-        sos: ioResult.sos
+        sos: ioResult.sos,
+        pitch:roll,  //Swap pitch and roll from here 
+        roll:pitch //Swap pitch and roll from here 
        
       };
 
@@ -474,6 +515,8 @@ await sendOverspeed(vehicle, record);
 
 // ✅ HARSH BRAKING
 await sendHarshBraking(vehicle, record, imei);
+await sendAccident(vehicle, record, imei);
+
 
     } catch (err) {
       console.log(err)
