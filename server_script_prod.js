@@ -40,6 +40,7 @@ async function initDB() {
   devicesCollection = db.collection('devices');
   locationsCollection = db.collection('vehiclelocations');
   vehiclesCollection = db.collection('vehicles');
+    historyCollection = db.collection('vehicle_coordinates_history');
   geofencesCollection = db.collection('geofences');
 
   console.log('✅ MongoDB Connected');
@@ -75,14 +76,26 @@ async function saveToDB(imei, record) {
       __v: 0
     };
 
-    await locationsCollection.insertOne(doc);
-    console.log('💾 Location saved');
+    // =========================
+    // 1️⃣ UPDATE LATEST LOCATION (UPSERT)
+    // =========================
+    await locationsCollection.updateOne(
+      { deviceId: imei }, // unique key
+      { $set: doc },
+      { upsert: true }
+    );
+
+    // =========================
+    // 2️⃣ INSERT INTO HISTORY
+    // =========================
+    await historyCollection.insertOne(doc);
+
+    console.log('💾 Updated latest + inserted history');
 
   } catch (err) {
     console.error('❌ DB Error:', err.message);
   }
 }
-
 // ================== 5. GEOFENCE FUNCTIONS ==================
 async function loadGeofences() {
   geofenceCache = await geofencesCollection.find({}).toArray();
