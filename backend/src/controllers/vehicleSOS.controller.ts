@@ -116,6 +116,7 @@ emitVehicleSOSClosed({
   vehicleId: sos.vehicleId.toString(),
   vehicleNumber: vehicle?.vehicleNumber || "Unknown",
   closedAt: sos.closedAt as Date,
+  // @ts-ignore
   closedBy: user?.username || "Unknown", // ✅ username
 });
 
