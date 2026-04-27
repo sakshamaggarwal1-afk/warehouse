@@ -534,7 +534,7 @@ const inputStyle = {
 helperText={editErrors.email}
 />    
   </Grid>
-   // @ts-ignore
+   {/* @ts-ignore */}
             <Grid item xs={12} md={6}><TextField fullWidth select SelectProps={{ multiple: true }} label='Bases' value={editForm.baseIds} 
              // @ts-ignore
             onChange={(e) => setEditForm({ ...editForm, baseIds: e.target.value as string[], baseId: (e.target.value as string[])[0] || '' })}>{bases.map((b: any) => <MenuItem key={b._id} value={b._id}>{b.name}</MenuItem>)}</TextField></Grid>
