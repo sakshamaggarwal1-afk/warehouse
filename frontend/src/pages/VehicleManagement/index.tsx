@@ -49,9 +49,12 @@ const [form, setForm] = useState({
   noofaxles: '',
   transmissiontype: '',
   fueltankcapacity: '',
-  harshBraking: ''
+  harshBraking: '',
+   highPitch: '',
+  highRoll: ''
 })
-  const [editForm, setEditForm] = useState({ vehicleNumber: '', licensePlate: '', type: 'TRUCK', subType: 'HEAVY', manufacturerName: '', manufacturerModel: '', manufacturerVariant: '', baseId: '', driverId: '', deviceId: '', maxSpeed: '120', harshBraking: '' })
+  const [editForm, setEditForm] = useState({ vehicleNumber: '', licensePlate: '', type: 'TRUCK', subType: 'HEAVY', manufacturerName: '', manufacturerModel: '', manufacturerVariant: '', baseId: '', driverId: '', deviceId: '', maxSpeed: '120', harshBraking: '',highPitch: '',
+  highRoll: '' })
 
   const load = async () => {
     try {
@@ -109,6 +112,8 @@ const [form, setForm] = useState({
     transmissionType: form.transmissiontype,
     fuelTankCapacity: Number(form.fueltankcapacity || 0),
     maxSpeed: Number(form.maxSpeed || 120),
+     highPitch: Number(form.highPitch || 45),
+  highRoll: Number(form.highRoll || 45),
     harshBraking: Number(form.harshBraking || 0),
     minSpeed: 0
   },
@@ -160,7 +165,9 @@ setForm({
   noofaxles: '',
   transmissiontype: '',
   fueltankcapacity: '',
-  harshBraking: ''
+  harshBraking: '',
+  highPitch:'',
+  highRoll:''
   
 })  
   setSnack('Vehicle created successfully with sample location history')
@@ -181,6 +188,8 @@ setForm({
       driverId: row.driverId?._id || row.driverId || '',
       deviceId: row.deviceId || '',
       maxSpeed: String(row.performance?.maxSpeed || 120),
+      highPitch: String(row.performance?.highPitch || 45),
+highRoll: String(row.performance?.highRoll || 45),
       harshBraking: String(row.performance?.harshBraking || 0)
     })
     setEditOpen(true)
@@ -236,6 +245,18 @@ setForm({
   flex: 1,
   valueGetter: (_, row) => row.performance?.harshBraking || 0
 },
+// {
+//   field: 'highPitch',
+//   headerName: 'High Pitch',
+//   flex: 1,
+//   valueGetter: (_, row) => row.performance?.highPitch || 0
+// },
+// {
+//   field: 'highRoll',
+//   headerName: 'High Roll',
+//   flex: 1,
+//   valueGetter: (_, row) => row.performance?.highRoll || 0
+// },
 
   // 🔥 ACTIONS
   {
@@ -316,6 +337,25 @@ setForm({
     label="Harsh Braking"
     value={form.harshBraking}
     onChange={e => setForm({ ...form, harshBraking: e.target.value })}
+  />
+</Grid>
+<Grid item xs={12} md={2}>
+  <TextField
+    fullWidth
+    type="number"
+    label="High Pitch"
+    value={form.highPitch}
+    onChange={e => setForm({ ...form, highPitch: e.target.value })}
+  />
+</Grid>
+
+<Grid item xs={12} md={2}>
+  <TextField
+    fullWidth
+    type="number"
+    label="High Roll"
+    value={form.highRoll}
+    onChange={e => setForm({ ...form, highRoll: e.target.value })}
   />
 </Grid>
     <Grid item xs={12} md={2}>
