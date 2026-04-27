@@ -11,7 +11,7 @@ const DB_NAME = "vehicle_monitoring_system";
 const API_BASE = "https://api.impronics.com/army/notifications";
 const AUTH_HEADER = {
   "Content-Type": "application/json",
-  "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5Y2QzMmRlN2ZmM2QwYmI0Njk3YTFmYiIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3NzY5NTIyMzQsImV4cCI6MTc3NzAzODYzNH0.gy-mBQHQ6pombE8_BT7M1dx_CGOvYgjTFQNe48acWPk"
+  "Authorization": "Bearer Impronics@1234"
 };
 
 // ================== 2. GLOBAL VARIABLES ==================
@@ -110,6 +110,30 @@ function isInsideGeofence(lat, lng, geo) {
     geo.center.longitude
   );
   return distance <= geo.radius;
+}
+
+
+function calculateRollPitch(ax, ay, az) {
+  try {
+    // Convert to float (important if coming as int)
+    ax = Number(ax);
+    ay = Number(ay);
+    az = Number(az);
+
+    // रोल (rotation around X-axis)
+    const roll = Math.atan2(ay, az) * (180 / Math.PI);
+
+    // पिच (rotation around Y-axis)
+    const pitch = Math.atan2(-ax, Math.sqrt(ay * ay + az * az)) * (180 / Math.PI);
+
+    return {
+      roll: Number(roll.toFixed(2)),
+      pitch: Number(pitch.toFixed(2))
+    };
+  } catch (err) {
+    console.error("❌ Roll/Pitch calc error:", err.message);
+    return { roll: 0, pitch: 0 };
+  }
 }
 
 function getDistanceInMeters(lat1, lon1, lat2, lon2) {
@@ -275,6 +299,9 @@ function isValidGPS(record) {
 function parseIO(payload, offset) {
   let ignition = false;
   let sos = false;
+  let accelX = 0;
+let accelY = 0;
+let accelZ = 0;
 
   function safeRead(size) {
     if (offset + size > payload.length) {
@@ -299,6 +326,10 @@ function parseIO(payload, offset) {
       console.log("🚨 SOS BUTTON PRESSED (DIN5 HIGH)");
       sosLogStream.write(`[${new Date().toISOString()}] SOS SIGNAL → ID: ${id}, Value: ${value}\n`);
     }
+if (id === 49) accelX = value;
+if (id === 50) accelY = value;
+if (id === 51) accelZ = value;
+
   }
 
   safeRead(1);
@@ -325,7 +356,7 @@ function parseIO(payload, offset) {
     offset += 8;
   }
 
-  return { offset, ignition, sos };
+  return { offset, ignition, sos , accelX, accelY, accelZ };
 }
 
 async function parseRecords(payload, imei) {
@@ -366,6 +397,16 @@ if (!vehicle) {
       const ioResult = parseIO(payload, offset);
       offset = ioResult.offset;
 
+
+      const { accelX, accelY, accelZ } = ioResult;
+
+if (accelX || accelY || accelZ) {
+  const { roll, pitch } = calculateRollPitch(accelX, accelY, accelZ);
+
+  console.log("📐 Vehicle Orientation:");
+  console.log("➡️ Roll:", roll, "°");
+  console.log("➡️ Pitch:", pitch, "°");
+}
       const record = {
         time: date,
         latitude,
@@ -374,6 +415,7 @@ if (!vehicle) {
         angle,
         ignition: ioResult.ignition,
         sos: ioResult.sos
+       
       };
 
       console.log("📡 Record:", record);
