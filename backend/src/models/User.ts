@@ -1,7 +1,8 @@
 import { Document, model, Schema } from "mongoose";
 import { AuditFields } from "./audit";
 import { auditPlugin } from "../plugins/auditPlugin";
-
+import mongoose from "mongoose";
+delete mongoose.models.User;
 export type UserRole = "ADMIN" | "DRIVER" | "OPERATOR";
 export type UserStatus = "ACTIVE" | "INACTIVE";
 
@@ -65,5 +66,8 @@ const schema = new Schema<IUser>({
 
 schema.plugin(auditPlugin);
 console.log("STATUS ENUM:", schema.path('status'));
+console.log("ENUM VALUES:", schema.path('status'));
 
-export const User = model<IUser>("User", schema);
+// export const User = model<IUser>("User", schema);
+export const User =
+  mongoose.models.User || mongoose.model<IUser>("User", schema);
