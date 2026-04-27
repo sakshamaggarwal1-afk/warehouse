@@ -13,6 +13,7 @@ import {
   emitVehicleSpeedAlert,
 } from "../socket/vehicle.socket";
 import VehicleSOS from "../models/VehicleSOS";
+import { VehicleLocationHistory } from "../models/VehicleLocationCoordinateHistory";
 const HARSH_BRAKING_MIN_PREVIOUS_SPEED = 20;
 const HARSH_BRAKING_MAX_CURRENT_SPEED = 1;
 
@@ -353,7 +354,7 @@ const sosLogs = await VehicleSOS.find({
       matchStage.source = { $ne: "simulation" };
     }
 
-    return VehicleLocation.aggregate([
+    return VehicleLocationHistory.aggregate([
       { $match: matchStage },
       { $sort: { vehicleId: 1, time: -1 } },
       {
