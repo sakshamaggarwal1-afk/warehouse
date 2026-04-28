@@ -403,7 +403,7 @@ socket.on("vehicle:braking:alert", (data) => {
 socket.on("vehicle:accident:alert", (data) => {
   console.log("data")
 
-  toast.warn(`🛑 Vehicle Accident Alert: ${resolveVehicleName(data)} (${data?.pitch ?? 0} → ${data?.roll ?? 0} km/h)`)
+  toast.warn(`🛑 Vehicle Accident Alert: ${resolveVehicleName(data)} (${data?.pitch ?? 0} → ${data?.roll ?? 0})`)
 })
 
 

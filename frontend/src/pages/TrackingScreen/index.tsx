@@ -218,50 +218,165 @@ const MapFocusOnVehicle: React.FC<{ vehicle?: any; shouldFocus?: boolean }> = ({
   return null
 }
 
+
+const getDirectionType = (angle: number) => {
+  if (angle >= 315 || angle < 45) return 'straight'
+  if (angle >= 45 && angle < 135) return 'right'
+  if (angle >= 135 && angle < 225) return 'back'
+  if (angle >= 225 && angle < 315) return 'left'
+  return 'straight'
+}
+
 // Rotating Marker Component
 const RotatingMarker: React.FC<{ vehicle: any }> = ({ vehicle }) => {
   const markerRef = useRef<any>(null)
   const angle = vehicle.angle || 0
   const isMoving = vehicle.ignition === true
+  const direction = getDirectionType(angle)
 
-  useEffect(() => {
-    if (markerRef.current) {
-      // Update the marker icon when angle changes
-      const icon = L.divIcon({
-        html: `<div style="
-          transform: rotate(${angle}deg);
-          width: 38px;
-          height: 38px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-          transition: transform 0.2s ease;
-        ">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5H6.5C5.84 5 5.28 5.42 5.08 6.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" 
-            fill="${isMoving ? '#4caf50' : '#f44336'}" 
-            stroke="#fff" 
-            stroke-width="1.5"/>
-            <circle cx="12" cy="11.5" r="1.5" fill="${isMoving ? '#2e7d32' : '#d32f2f'}" stroke="#fff" stroke-width="0.5"/>
-          </svg>
-        </div>`,
-        className: 'rotating-marker',
-        iconSize: [38, 38],
-        iconAnchor: [19, 24],
-        popupAnchor: [0, -24],
-      })
-      if (markerRef.current?._icon) {
-        markerRef.current._icon.style.transform = `rotate(${angle}deg)`
-      }
-    }
-  }, [angle, isMoving])
+// const icon = L.divIcon({
+//   html: `<div style="
+//     transform: rotate(${angle}deg);
+//     width: 38px;
+//     height: 38px;
+//     display: flex;
+//     align-items: center;
+//     justify-content: center;
+//     position: relative;
+//   ">
+//     <svg width="34" height="34" viewBox="0 0 24 24">
+//       <path 
+//         d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5H6.5C5.84 5 5.28 5.42 5.08 6.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z"
+//         fill="${isMoving ? '#4caf50' : '#f44336'}"
+//         stroke="#fff"
+//         stroke-width="1.5"
+//       />
+//     </svg>
+
+//     <div style="
+//       position: absolute;
+//       top: -6px;
+//       font-size: 12px;
+//       font-weight: bold;
+//       color: white;
+//       background: rgba(0,0,0,0.6);
+//       border-radius: 4px;
+//       padding: 1px 3px;
+//     ">
+//       ${
+//         direction === 'straight' ? '↑' :
+//         direction === 'left' ? '↖' :
+//         direction === 'right' ? '↗' :
+//         '↓'
+//       }
+//     </div>
+//   </div>`,
+//   className: 'rotating-marker',
+//   iconSize: [38, 38],
+//   iconAnchor: [19, 24],
+// })
+
+//   useEffect(() => {
+//     if (markerRef.current) {
+//       // Update the marker icon when angle changes
+//       const icon = L.divIcon({
+//         html: `<div style="
+//   transform: rotate(${angle}deg);
+//   width: 38px;
+//   height: 38px;
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+//   position: relative;
+// ">
+//   <svg width="34" height="34" viewBox="0 0 24 24">
+//     <path 
+//       d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5H6.5C5.84 5 5.28 5.42 5.08 6.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z"
+//       fill="${isMoving ? '#4caf50' : '#f44336'}"
+//       stroke="#fff"
+//       stroke-width="1.5"
+//     />
+//   </svg>
+
+//   <div style="
+//     position: absolute;
+//     top: -6px;
+//     font-size: 12px;
+//     font-weight: bold;
+//     color: white;
+//     background: rgba(0,0,0,0.6);
+//     border-radius: 4px;
+//     padding: 1px 3px;
+//   ">
+//     ${
+//       direction === 'straight' ? '↑' :
+//       direction === 'left' ? '↖' :
+//       direction === 'right' ? '↗' :
+//       '↓'
+//     }
+//   </div>
+// </div>`,
+//         className: 'rotating-marker',
+//         iconSize: [38, 38],
+//         iconAnchor: [19, 24],
+//         popupAnchor: [0, -24],
+//       })
+//       if (markerRef.current?._icon) {
+//         markerRef.current._icon.style.transform = `rotate(${angle}deg)`
+//       }
+//     }
+//   }, [angle, isMoving])
+
+const icon = useMemo(() => {
+  return L.divIcon({
+    html: `<div style="
+      transform: rotate(${angle}deg);
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    ">
+      <svg width="34" height="34" viewBox="0 0 24 24">
+        <path 
+          d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5H6.5C5.84 5 5.28 5.42 5.08 6.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z"
+          fill="${isMoving ? '#4caf50' : '#f44336'}"
+          stroke="#fff"
+          stroke-width="1.5"
+        />
+      </svg>
+
+      <div style="
+        position: absolute;
+        top: -6px;
+        font-size: 12px;
+        font-weight: bold;
+        color: white;
+        background: rgba(0,0,0,0.6);
+        border-radius: 4px;
+        padding: 1px 3px;
+      ">
+        ${
+          direction === 'straight' ? '↑' :
+          direction === 'left' ? '↖' :
+          direction === 'right' ? '↗' :
+          '↓'
+        }
+      </div>
+    </div>`,
+    className: 'rotating-marker',
+    iconSize: [38, 38],
+    iconAnchor: [19, 24],
+  })
+}, [angle, isMoving, direction])
 
   return (
     <Marker
       ref={markerRef}
       position={[vehicle.lat, vehicle.lng]}
-      icon={isMoving ? movingIcon : stoppedIcon}
+      // icon={isMoving ? movingIcon : stoppedIcon}
+      icon={icon}
     >
       <Popup>
         <Box sx={{ minWidth: 200, p: 0.5 , color: 'black'}}>
@@ -303,7 +418,7 @@ const RotatingMarker: React.FC<{ vehicle: any }> = ({ vehicle }) => {
               Last Seen: {formatLastSeen(vehicle.lastSeen)}
             </Typography>
             <Typography variant="body2">
-              Direction: <strong>{vehicle.angle ?? 0}°</strong>
+              Direction: <strong>{vehicle.angle ?? 0}° ({direction.toUpperCase()})</strong>
             </Typography>
           </Stack>
         </Box>

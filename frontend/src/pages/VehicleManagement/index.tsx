@@ -205,7 +205,8 @@ highRoll: String(row.performance?.highRoll || 45),
       driverId: editForm.driverId,
       deviceId: editForm.deviceId,
       manufacturer: { name: editForm.manufacturerName, model: editForm.manufacturerModel, variant: editForm.manufacturerVariant },
-      performance: { transmissionType: 'Manual', fuelTankCapacity: 200, maxSpeed: Number(editForm.maxSpeed || 120), minSpeed: 0, harshBraking: Number(editForm.harshBraking || 0) }
+      performance: { transmissionType: 'Manual', fuelTankCapacity: 200, maxSpeed: Number(editForm.maxSpeed || 120), minSpeed: 0, harshBraking: Number(editForm.harshBraking || 0),highPitch: Number(editForm.highPitch || 45),
+      highRoll: Number(editForm.highRoll || 45) }
     })
     setEditOpen(false)
     setSnack('Vehicle updated successfully')
@@ -227,13 +228,13 @@ highRoll: String(row.performance?.highRoll || 45),
 
 
   // 🔥 ENGINE / FUEL
-  { field: 'fueltype', headerName: 'Fuel', flex: 1, valueGetter: (_, row) => row.manufacturing?.fuelType || '-' },
+  // { field: 'fueltype', headerName: 'Fuel', flex: 1, valueGetter: (_, row) => row.manufacturing?.fuelType || '-' },
   { field: 'enginenumber', headerName: 'Engine No', flex: 1, valueGetter: (_, row) => row.manufacturing?.engineNumber || '-' },
   { field: 'chassisnumber', headerName: 'Chassis No', flex: 1, valueGetter: (_, row) => row.manufacturing?.chassisNumber || '-' },
 
   // 🔥 PHYSICAL
   // { field: 'color', headerName: 'Color', flex: 1, valueGetter: (_, row) => row.physical?.color || '-' },
-  { field: 'loadcapacity', headerName: 'Load', flex: 1, valueGetter: (_, row) => row.physical?.loadCapacity || '-' },
+  // { field: 'loadcapacity', headerName: 'Load', flex: 1, valueGetter: (_, row) => row.physical?.loadCapacity || '-' },
 
   // 🔥 PERFORMANCE
   { field: 'transmission', headerName: 'Transmission', flex: 1, valueGetter: (_, row) => row.performance?.transmissionType || '-' },
@@ -245,18 +246,19 @@ highRoll: String(row.performance?.highRoll || 45),
   flex: 1,
   valueGetter: (_, row) => row.performance?.harshBraking || 0
 },
-// {
-//   field: 'highPitch',
-//   headerName: 'High Pitch',
-//   flex: 1,
-//   valueGetter: (_, row) => row.performance?.highPitch || 0
-// },
-// {
-//   field: 'highRoll',
-//   headerName: 'High Roll',
-//   flex: 1,
-//   valueGetter: (_, row) => row.performance?.highRoll || 0
-// },
+{
+  field: 'highPitch',
+  headerName: 'Pitch',
+  flex: 1,
+  width: 30,
+  valueGetter: (_, row) => row.performance?.highPitch || 0
+},
+{
+  field: 'highRoll',
+  headerName: 'Roll',
+  flex: 1,
+  valueGetter: (_, row) => row.performance?.highRoll || 0
+},
 
   // 🔥 ACTIONS
   {
@@ -377,6 +379,25 @@ highRoll: String(row.performance?.highRoll || 45),
         <Grid item xs={12} md={4}><TextField fullWidth label='Variant' value={editForm.manufacturerVariant} onChange={e => setEditForm({ ...editForm, manufacturerVariant: e.target.value })} /></Grid>
         <Grid item xs={12} md={6}><TextField fullWidth select label='Driver' value={editForm.driverId} onChange={e => setEditForm({ ...editForm, driverId: e.target.value })}>{drivers.map((d: any) => <MenuItem key={d._id} value={d._id}>{d.username}</MenuItem>)}</TextField></Grid>
         <Grid item xs={12} md={6}><TextField fullWidth label='Device ID' value={editForm.deviceId} onChange={e => setEditForm({ ...editForm, deviceId: e.target.value })} /></Grid><Grid item xs={12} md={6}><TextField fullWidth type='number' label='Max Speed (km/h)' value={editForm.maxSpeed} onChange={e => setEditForm({ ...editForm, maxSpeed: e.target.value })} /></Grid>
+        <Grid item xs={12} md={6}>
+  <TextField
+    fullWidth
+    type="number"
+    label="High Pitch"
+    value={editForm.highPitch}
+    onChange={e => setEditForm({ ...editForm, highPitch: e.target.value })}
+  />
+</Grid>
+
+<Grid item xs={12} md={6}>
+  <TextField
+    fullWidth
+    type="number"
+    label="High Roll"
+    value={editForm.highRoll}
+    onChange={e => setEditForm({ ...editForm, highRoll: e.target.value })}
+  />
+</Grid>
         <Grid item xs={12} md={6}>
   <TextField
     fullWidth

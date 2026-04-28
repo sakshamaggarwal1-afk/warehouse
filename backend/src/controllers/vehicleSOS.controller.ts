@@ -117,7 +117,7 @@ emitVehicleSOSClosed({
   vehicleNumber: vehicle?.vehicleNumber || "Unknown",
   closedAt: sos.closedAt as Date,
   // @ts-ignore
-  closedBy: user?.username || "Unknown", // ✅ username
+  closedBy: user?.username || "Unknown", // username
 });
 
     res.status(200).json(sos);
