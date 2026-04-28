@@ -251,7 +251,9 @@ const RotatingMarker: React.FC<{ vehicle: any }> = ({ vehicle }) => {
         iconAnchor: [19, 24],
         popupAnchor: [0, -24],
       })
-      markerRef.current.setIcon(icon)
+      if (markerRef.current?._icon) {
+        markerRef.current._icon.style.transform = `rotate(${angle}deg)`
+      }
     }
   }, [angle, isMoving])
 
