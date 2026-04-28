@@ -19,6 +19,7 @@ let db, devicesCollection, locationsCollection;
 let vehiclesCollection;
 let geofencesCollection;
 let geofenceCache = [];
+const orientationHistoryMap = new Map(); // imei -> [{time, pitch, roll}]
 const lastHeartbeatMap = new Map();
 const vehicleGeofenceState = new Map();
 const lastSpeedMap = new Map(); // for braking detection
@@ -267,33 +268,34 @@ async function sendHarshBraking(vehicle, record, imei) {
 }
 async function sendAccident(vehicle, record, imei) {
   try {
-    const lastSpeed = lastSpeedMap.get(imei);
-
-    // thresholds from DB
     const pitchThreshold = vehicle?.performance?.highPitch || 0;
     const rollThreshold = vehicle?.performance?.highRoll || 0;
 
-    const currentPitch = record.pitch || 0;
-    const currentRoll = record.roll || 0;
+    const history = orientationHistoryMap.get(imei) || [];
 
-  
+    if (history.length === 0) return;
 
-    // ================= ACCIDENT CHECK =================
-    if (
-      Math.abs(currentPitch) > pitchThreshold ||
-      Math.abs(currentRoll) > rollThreshold
-    ) {
-      console.log("🚨 ACCIDENT DETECTED (Pitch/Roll)");
+    // calculate averages
+    const avgPitch =
+      history.reduce((sum, h) => sum + Math.abs(h.pitch), 0) / history.length;
+
+    const avgRoll =
+      history.reduce((sum, h) => sum + Math.abs(h.roll), 0) / history.length;
+
+    console.log("📊 Avg Pitch:", avgPitch, "Avg Roll:", avgRoll);
+
+    // accident condition based on average
+    if (avgPitch > pitchThreshold || avgRoll > rollThreshold) {
+      console.log("🚨 ACCIDENT DETECTED (10s avg)");
 
       await axios.post(
         `${API_BASE}/vehicle-accident`,
         {
           vehicleId: vehicle._id.toString(),
           vehicleNumber: vehicle.vehicleNumber,
-          pitch: currentPitch,
-          roll: currentRoll,
-          thresholdPitch: pitchThreshold,
-          thresholdRoll: rollThreshold,
+          pitch: avgPitch,
+          roll: avgRoll,
+          speed: record.speed,
           latitude: record.latitude,
           longitude: record.longitude,
           time: record.time,
@@ -302,10 +304,6 @@ async function sendAccident(vehicle, record, imei) {
         { headers: AUTH_HEADER }
       );
     }
-
-    // update last speed
-    lastSpeedMap.set(imei, record.speed);
-
   } catch (err) {
     console.error("❌ Accident API error:", err.message);
   }
@@ -508,6 +506,30 @@ const vehicle = await vehiclesCollection.findOne({
   
     _id: new ObjectId(device.linkedVehicleId)
 });
+
+
+const nowTs = Date.now();
+
+if (!orientationHistoryMap.has(imei)) {
+  orientationHistoryMap.set(imei, []);
+}
+
+const history = orientationHistoryMap.get(imei);
+
+// push new data
+history.push({
+  time: nowTs,
+  pitch: record.pitch,
+  roll: record.roll
+});
+
+// keep only last 10 seconds
+const tenSecondsAgo = nowTs - 10000;
+
+const filtered = history.filter(h => h.time >= tenSecondsAgo);
+
+// update map
+orientationHistoryMap.set(imei, filtered);
 
 if (!vehicle) {
   console.log("⚠️ Vehicle not found in DB");
