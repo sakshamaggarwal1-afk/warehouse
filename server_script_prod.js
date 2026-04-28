@@ -267,7 +267,7 @@ async function sendHarshBraking(vehicle, record, imei) {
 }
 async function sendAccident(vehicle, record, imei) {
   try {
-   
+    const lastSpeed = lastSpeedMap.get(imei);
 
     // thresholds from DB
     const pitchThreshold = vehicle?.performance?.highPitch || 0;
@@ -444,8 +444,15 @@ if (!vehicle) {
 
 
       const { accelX, accelY, accelZ } = ioResult;
+        const { roll, pitch } = calculateRollPitch(accelX, accelY, accelZ);
+
+if (accelX || accelY || accelZ) {
 
 
+  console.log("📐 Vehicle Orientation:");
+  console.log("➡️ Roll:", roll, "°");
+  console.log("➡️ Pitch:", pitch, "°");
+}
       const record = {
         time: date,
         latitude,
