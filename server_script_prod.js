@@ -544,7 +544,7 @@ await sendOverspeed(vehicle, record);
 
 // ✅ HARSH BRAKING
 await sendHarshBraking(vehicle, record, imei);
-await sendAccident(vehicle, record, imei);
+// await sendAccident(vehicle, record, imei);
 
 
     } catch (err) {
