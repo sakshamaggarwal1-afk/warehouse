@@ -126,6 +126,13 @@ const LocationHistory = () => {
         setError(`History range cannot exceed ${HISTORY_WINDOW_HOURS} hours`)
         return
       }
+      console.log({
+  vehicleIds: selectedVehicleIds,
+  from: from.toISOString(),
+  to: to.toISOString(),
+  bucket: activeBucket,
+  binSize: activeBinSize,
+})
 
       const data = await vehicleMonitorService.getVehicleTimeline({
         vehicleIds: selectedVehicleIds.join(','),
@@ -133,8 +140,9 @@ const LocationHistory = () => {
         to: to.toISOString(),
         bucket: activeBucket,
         binSize: activeBinSize,
-        excludeSimulation: true,
+        excludeSimulation: false,
       })
+      console.log("API DATA:", data)
       setPoints(data.items || [])
       setBucket(activeBucket)
       setBinSize(activeBinSize)
@@ -323,7 +331,7 @@ const LocationHistory = () => {
             </Grid>
 
             <Grid item xs={12} md={2}>
-              <Button fullWidth variant='contained' onClick={() => loadTimeline('month')} sx={{ height: 56 }} disabled={loading}>Load History</Button>
+              <Button fullWidth variant='contained' onClick={() => loadTimeline('minute')} sx={{ height: 56 }} disabled={loading}>Load History</Button>
             </Grid>
 
             <Grid item xs={12} md={2}>
@@ -352,7 +360,7 @@ const LocationHistory = () => {
       <Dialog fullScreen open={fullscreenOpen} onClose={() => setFullscreenOpen(false)}>
         <DialogContent sx={{ p: 1 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-            <Typography variant='h6'>Location History Map</Typography>
+            <Typography variant='h6'>Location History </Typography>
             <IconButton onClick={() => setFullscreenOpen(false)}><CloseIcon /></IconButton>
           </Box>
           {mapElement}

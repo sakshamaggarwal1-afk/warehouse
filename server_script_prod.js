@@ -284,8 +284,26 @@ async function sendAccident(vehicle, record, imei) {
 
     console.log("📊 Avg Pitch:", avgPitch, "Avg Roll:", avgRoll);
 
+    const last = history[history.length - 2];
+
+const pitchChange = last ? Math.abs(record.pitch - last.pitch) : 0;
+const rollChange = last ? Math.abs(record.roll - last.roll) : 0;
+console.log("DEBUG →", {
+  avgPitch,
+  avgRoll,
+  pitchChange,
+  rollChange,
+  speed: record.speed,
+  pitchThreshold,
+  rollThreshold
+});
     // accident condition based on average
-    if (avgPitch > pitchThreshold || avgRoll > rollThreshold) {
+   if (
+  record.roll > rollThreshold ||
+  (avgPitch > pitchThreshold && record.speed > 10) ||
+  pitchChange > 20 ||
+  rollChange > 20
+) {
       console.log("🚨 ACCIDENT DETECTED (10s avg)");
 
       await axios.post(
@@ -459,8 +477,8 @@ if (accelX || accelY || accelZ) {
         angle,
         ignition: ioResult.ignition,
         sos: ioResult.sos,
-        pitch:roll,  //Swap pitch and roll from here 
-        roll:pitch //Swap pitch and roll from here 
+        pitch: pitch,
+        roll: roll
        
       };
 
@@ -544,7 +562,7 @@ await sendOverspeed(vehicle, record);
 
 // ✅ HARSH BRAKING
 await sendHarshBraking(vehicle, record, imei);
-// await sendAccident(vehicle, record, imei);
+await sendAccident(vehicle, record, imei);
 
 
     } catch (err) {
