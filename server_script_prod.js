@@ -41,7 +41,7 @@ async function initDB() {
   devicesCollection = db.collection('devices');
   locationsCollection = db.collection('vehiclelocations');
   vehiclesCollection = db.collection('vehicles');
-    historyCollection = db.collection('vehicle_coordinates_history');
+ historyCollection = db.collection('vehicle_coordinates_history');
   geofencesCollection = db.collection('geofences');
 
   console.log('✅ MongoDB Connected');
@@ -81,7 +81,7 @@ async function saveToDB(imei, record) {
     // 1️⃣ UPDATE LATEST LOCATION (UPSERT)
     // =========================
     await locationsCollection.updateOne(
-      { deviceId: imei }, // unique key
+      { deviceId: imei }, 
       { $set: doc },
       { upsert: true }
     );
@@ -121,10 +121,10 @@ function calculateRollPitch(ax, ay, az) {
     ay = Number(ay);
     az = Number(az);
 
-    // रोल (rotation around X-axis)
+    // (rotation around X-axis)
     const roll = Math.atan2(ay, az) * (180 / Math.PI);
 
-    // पिच (rotation around Y-axis)
+    // (rotation around Y-axis)
     const pitch = Math.atan2(-ax, Math.sqrt(ay * ay + az * az)) * (180 / Math.PI);
 
     return {

@@ -30,4 +30,9 @@ const schema = new Schema<IVehicleLocation>({
 
 schema.plugin(auditPlugin);
 
-export const VehicleLocationHistory = model<IVehicleLocation>("vehicle_coordinates_history", schema);
+// export const VehicleLocationHistory = model<IVehicleLocation>("vehicle_coordinates_history", schema);
+export const VehicleLocationHistory = model<IVehicleLocation>(
+  "VehicleLocationHistory",           
+  schema,
+  "vehicle_coordinates_history"      
+);

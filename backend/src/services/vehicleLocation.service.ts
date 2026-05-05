@@ -170,7 +170,12 @@ export class VehicleLocationService {
     doc.$locals.currentUser = actor;
 
     const saved = await doc.save();
+    await VehicleLocationHistory.create({
+      ...saved.toObject(),
+      source: saved.source || "live",
+    });
 
+// await VehicleLocationHistory.create(saved.toObject());
     const vehicleDoc = await Vehicle.findById(saved.vehicleId).lean();
     const vehicleNumber = vehicleDoc?.vehicleNumber || String(saved.vehicleId);
 
@@ -349,10 +354,25 @@ const sosLogs = await VehicleSOS.find({
       vehicleId: { $in: params.vehicleIds.map((id) => new Types.ObjectId(id)) },
       time: { $gte: params.from, $lte: params.to },
     };
+    console.log("PARAMS:", {
+      vehicleIds: params.vehicleIds,
+      from: params.from,
+      to: params.to,
+    });
+
+    console.log("MATCH STAGE:", matchStage);
 
     if (params.excludeSimulation !== false) {
       matchStage.source = { $ne: "simulation" };
     }
+
+
+    const raw = await VehicleLocationHistory.find({
+      vehicleId: { $in: params.vehicleIds.map(id => new Types.ObjectId(id)) },
+      time: { $gte: params.from, $lte: params.to },
+    });
+
+    console.log("RAW DATA COUNT:", raw.length);
 
     return VehicleLocationHistory.aggregate([
       { $match: matchStage },
@@ -403,8 +423,13 @@ const sosLogs = await VehicleSOS.find({
       { $sort: { bucketTime: 1 } },
       { $limit: 500000 },
     ]).allowDiskUse(true);
+
+    
   }
 
+  
+
+  
 
 
 async getLatestLocationsOfAllVehicles() {
