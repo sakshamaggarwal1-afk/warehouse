@@ -342,90 +342,218 @@ const sosLogs = await VehicleSOS.find({
   }
 
 
-  async getTimeline(params: {
-    vehicleIds: string[];
-    from: Date;
-    to: Date;
-    bucket: "month" | "week" | "day" | "hour" | "minute" | "second";
-    binSize?: number;
-    excludeSimulation?: boolean;
-  }) {
-    const matchStage: Record<string, unknown> = {
-      vehicleId: { $in: params.vehicleIds.map((id) => new Types.ObjectId(id)) },
-      time: { $gte: params.from, $lte: params.to },
-    };
-    console.log("PARAMS:", {
-      vehicleIds: params.vehicleIds,
-      from: params.from,
-      to: params.to,
-    });
+  // async getTimeline(params: {
+  //   vehicleIds: string[];
+  //   from: Date;
+  //   to: Date;
+  //   bucket: "month" | "week" | "day" | "hour" | "minute" | "second";
+  //   binSize?: number;
+  //   excludeSimulation?: boolean;
+  // }) {
+  //   const matchStage: Record<string, unknown> = {
+  //     vehicleId: { $in: params.vehicleIds.map((id) => new Types.ObjectId(id)) },
+  //     time: { $gte: params.from, $lte: params.to },
+  //   };
+  //   console.log("PARAMS:", {
+  //     vehicleIds: params.vehicleIds,
+  //     from: params.from,
+  //     to: params.to,
+  //   });
 
-    console.log("MATCH STAGE:", matchStage);
+  //   console.log("MATCH STAGE:", matchStage);
 
-    if (params.excludeSimulation !== false) {
-      matchStage.source = { $ne: "simulation" };
-    }
+  //   if (params.excludeSimulation !== false) {
+  //     matchStage.source = { $ne: "simulation" };
+  //   }
 
 
-    const raw = await VehicleLocationHistory.find({
-      vehicleId: { $in: params.vehicleIds.map(id => new Types.ObjectId(id)) },
-      time: { $gte: params.from, $lte: params.to },
-    });
+  //   const raw = await VehicleLocationHistory.find({
+  //     vehicleId: { $in: params.vehicleIds.map(id => new Types.ObjectId(id)) },
+  //     time: { $gte: params.from, $lte: params.to },
+  //   });
 
-    console.log("RAW DATA COUNT:", raw.length);
+  //   console.log("RAW DATA COUNT:", raw.length);
 
-    return VehicleLocationHistory.aggregate([
-      { $match: matchStage },
-      { $sort: { vehicleId: 1, time: -1 } },
-      {
-        $group: {
-          _id: {
-            vehicleId: "$vehicleId",
-            bucketTime: { $dateTrunc: { date: "$time", unit: params.bucket, binSize: params.binSize || 1 } },
-          },
-          vehicleId: { $first: "$vehicleId" },
-          latitude: { $first: "$latitude" },
-          longitude: { $first: "$longitude" },
-          speed: { $first: "$speed" },
-          ignition: { $first: "$ignition" },
-          time: { $first: "$time" },
-          source: { $first: "$source" },
-        },
-      },
-      {
-        $lookup: {
-          from: "vehicles",
-          localField: "vehicleId",
-          foreignField: "_id",
-          as: "vehicleData",
-        },
-      },
-      {
-        $unwind: {
-          path: "$vehicleData",
-          preserveNullAndEmptyArrays: true,
-        },
-      },
-      {
-        $project: {
-          _id: 1,
-          vehicleId: 1,
-          vehicleNumber: "$vehicleData.vehicleNumber",
-          latitude: 1,
-          longitude: 1,
-          speed: 1,
-          ignition: 1,
-          time: 1,
-          source: 1,
-          bucketTime: "$_id.bucketTime",
-        },
-      },
-      { $sort: { bucketTime: 1 } },
-      { $limit: 500000 },
-    ]).allowDiskUse(true);
+  //   return VehicleLocationHistory.aggregate([
+  //     { $match: matchStage },
+  //     { $sort: { vehicleId: 1, time: -1 } },
+  //     {
+  //       $group: {
+  //         _id: {
+  //           vehicleId: "$vehicleId",
+  //           bucketTime: { $dateTrunc: { date: "$time", unit: params.bucket, binSize: params.binSize || 1 } },
+  //         },
+  //         vehicleId: { $first: "$vehicleId" },
+  //         latitude: { $first: "$latitude" },
+  //         longitude: { $first: "$longitude" },
+  //         speed: { $first: "$speed" },
+  //         ignition: { $first: "$ignition" },
+  //         time: { $first: "$time" },
+  //         source: { $first: "$source" },
+  //       },
+  //     },
+  //     {
+  //       $lookup: {
+  //         from: "vehicles",
+  //         localField: "vehicleId",
+  //         foreignField: "_id",
+  //         as: "vehicleData",
+  //       },
+  //     },
+  //     {
+  //       $unwind: {
+  //         path: "$vehicleData",
+  //         preserveNullAndEmptyArrays: true,
+  //       },
+  //     },
+  //     {
+  //       $project: {
+  //         _id: 1,
+  //         vehicleId: 1,
+  //         vehicleNumber: "$vehicleData.vehicleNumber",
+  //         latitude: 1,
+  //         longitude: 1,
+  //         speed: 1,
+  //         ignition: 1,
+  //         time: 1,
+  //         source: 1,
+  //         bucketTime: "$_id.bucketTime",
+  //       },
+  //     },
+  //     { $sort: { bucketTime: 1 } },
+  //     { $limit: 500000 },
+  //   ]).allowDiskUse(true);
 
     
+  // }
+
+
+  async getTimeline(params: {
+  vehicleIds: string[];
+  from: Date;
+  to: Date;
+  bucket: "month" | "week" | "day" | "hour" | "minute" | "second";
+  binSize?: number;
+  excludeSimulation?: boolean;
+}) {
+  const vehicleObjectIds = params.vehicleIds.map(id => new Types.ObjectId(id));
+
+  const matchStage: Record<string, any> = {
+    vehicleId: { $in: vehicleObjectIds },
+    time: { $gte: params.from, $lte: params.to },
+  };
+
+  if (params.excludeSimulation !== false) {
+    matchStage.source = { $ne: "simulation" };
   }
+
+  console.log("PARAMS:", {
+    vehicleIds: params.vehicleIds,
+    from: params.from,
+    to: params.to,
+    bucket: params.bucket,
+    binSize: params.binSize,
+  });
+
+  // 🔥 CASE 1: SECOND → NO AGGREGATION (FULL DATA)
+  if (params.bucket === "second" && (params.binSize || 1) === 1) {
+    const raw = await VehicleLocationHistory.find(matchStage)
+      .sort({ time: 1 }) // timeline ke liye ascending
+      .limit(1000000)
+      .lean();
+
+    console.log("RAW DATA COUNT (SECOND MODE):", raw.length);
+
+    // optional vehicleNumber attach
+    const vehicleMap = await Vehicle.find(
+      { _id: { $in: vehicleObjectIds } },
+      { vehicleNumber: 1 }
+    ).lean();
+
+    const vehicleLookup = new Map(
+      vehicleMap.map(v => [String(v._id), v.vehicleNumber])
+    );
+
+    return raw.map(item => ({
+      _id: item._id,
+      vehicleId: item.vehicleId,
+      vehicleNumber: vehicleLookup.get(String(item.vehicleId)) || "",
+      latitude: item.latitude,
+      longitude: item.longitude,
+      speed: item.speed,
+      ignition: item.ignition,
+      time: item.time,
+      source: item.source,
+      bucketTime: item.time, // same as time
+    }));
+  }
+
+  // 🔥 CASE 2: AGGREGATION (बाकी buckets)
+  const data = await VehicleLocationHistory.aggregate([
+    { $match: matchStage },
+    { $sort: { vehicleId: 1, time: -1 } },
+
+
+    {
+      $group: {
+        _id: {
+          vehicleId: "$vehicleId",
+          bucketTime: {
+            $dateTrunc: {
+              date: "$time",
+              unit: params.bucket,
+              binSize: params.binSize || 1,
+            },
+          },
+        },
+        vehicleId: { $first: "$vehicleId" },
+        latitude: { $first: "$latitude" },
+        longitude: { $first: "$longitude" },
+        speed: { $first: "$speed" },
+        ignition: { $first: "$ignition" },
+        time: { $first: "$time" },
+        source: { $first: "$source" },
+      },
+    },
+
+    {
+      $lookup: {
+        from: "vehicles",
+        localField: "vehicleId",
+        foreignField: "_id",
+        as: "vehicleData",
+      },
+    },
+    {
+      $unwind: {
+        path: "$vehicleData",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
+
+    {
+      $project: {
+        _id: 1,
+        vehicleId: 1,
+        vehicleNumber: "$vehicleData.vehicleNumber",
+        latitude: 1,
+        longitude: 1,
+        speed: 1,
+        ignition: 1,
+        time: 1,
+        source: 1,
+        bucketTime: "$_id.bucketTime",
+      },
+    },
+
+    { $sort: { bucketTime: 1 } },
+    { $limit: 500000 },
+  ]).allowDiskUse(true);
+
+  console.log("AGGREGATED DATA COUNT:", data.length);
+
+  return data;
+}
 
   
 

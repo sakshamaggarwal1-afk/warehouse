@@ -69,7 +69,7 @@ const toInputDate = (d: Date) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-const HISTORY_WINDOW_HOURS = 168
+const HISTORY_WINDOW_HOURS = 24
 const HISTORY_WINDOW_MS = HISTORY_WINDOW_HOURS * 60 * 60 * 1000
 
 const LocationHistory = () => {
@@ -79,7 +79,7 @@ const LocationHistory = () => {
   const [fromDate, setFromDate] = useState(toInputDate(new Date(now.getTime() - HISTORY_WINDOW_MS)))
   const [toDate, setToDate] = useState(toInputDate(now))
   const [zoomLevel, setZoomLevel] = useState(7)
-  const [bucket, setBucket] = useState<BucketType>('month')
+  const [bucket, setBucket] = useState<BucketType>('second')
   const [points, setPoints] = useState<TimelinePoint[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -182,6 +182,7 @@ const loadTimeline = async (overrideBucket?: BucketType) => {
 
   const activeBucket = overrideBucket || bucket
   const activeBinSize = activeBucket === 'second' ? getBinSizeByZoom(zoomLevel) : 1
+  // const activeBinSize = 1   // force every second
 
   try {
     setLoading(true)
@@ -213,7 +214,8 @@ const loadTimeline = async (overrideBucket?: BucketType) => {
 
     console.log("API DATA:", data)
 
-    setPoints(data.items || [])
+    // setPoints(data.items || [])
+    setPoints(Array.isArray(data) ? data : data.items || [])
     setBucket(activeBucket)
     setBinSize(activeBinSize)
 
@@ -402,7 +404,7 @@ const loadTimeline = async (overrideBucket?: BucketType) => {
             </Grid>
 
             <Grid item xs={12} md={2}>
-              <Button fullWidth variant='contained' onClick={() => loadTimeline('minute')} sx={{ height: 56 }} disabled={loading}>Load History</Button>
+              <Button fullWidth variant='contained' onClick={() => loadTimeline('second')} sx={{ height: 56 }} disabled={loading}>Load History</Button>
             </Grid>
 
             <Grid item xs={12} md={2}>
