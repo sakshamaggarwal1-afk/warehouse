@@ -218,7 +218,7 @@ async function checkGeofence(vehicle, record) {
   }
 }
 
-// ================== 6. ALERT FUNCTIONS ==================
+// ================== 6. ALERT FUNCTIONS 
 async function sendOverspeed(vehicle, record) {
   try {
     if (!vehicle?.performance?.maxSpeed) return;
