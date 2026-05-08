@@ -228,22 +228,22 @@ export class VehicleLocationService {
     // ]);
 
     const [locations, geofenceLogs, speedLogs, brakingLogs] = await Promise.all([
-  VehicleLocation.find({
-    vehicleId,
-    ...(from && to
-      ? {
-          time: {
-            $gte: from,
-            $lte: to,
-          },
-        }
-      : {}),
-  })
-    .sort({ time: 1 })
-    .lean(),
+    VehicleLocation.find({
+    vehicleId: new Types.ObjectId(vehicleId),
+      ...(from && to
+        ? {
+            time: {
+              $gte: from,
+              $lte: to,
+            },
+          }
+        : {}),
+    })
+      .sort({ time: 1 })
+      .lean(),
 
   GeofenceLog.find({
-    vehicleId,
+    vehicleId: new Types.ObjectId(vehicleId),
     ...(from && to
       ? {
           enter_time: {
@@ -257,7 +257,7 @@ export class VehicleLocationService {
     .lean(),
 
   VehicleSpeedStatus.find({
-    vehicleId,
+    vehicleId: new Types.ObjectId(vehicleId),
     ...(from && to
       ? {
           time: {
@@ -271,7 +271,7 @@ export class VehicleLocationService {
     .lean(),
 
   VehicleBrakingStatus.find({
-    vehicleId,
+    vehicleId: new Types.ObjectId(vehicleId),
     ...(from && to
       ? {
           time: {
@@ -299,8 +299,16 @@ const sosLogs = await VehicleSOS.find({
   .sort({ createdAt: -1 })
   .lean();
 
-    const totalSpeed = locations.reduce((sum, item) => sum + (item.speed || 0), 0);
+      const totalSpeed = locations.reduce(
+        (sum, item) => sum + (Number(item.speed) || 0),
+        0
+      );
     const avgSpeed = locations.length ? totalSpeed / locations.length : 0;
+    
+    console.log("FIRST LOCATION:", locations[0]);
+    console.log("TOTAL LOCATIONS:", locations.length);
+    console.log("TOTAL SPEED:", totalSpeed);
+    console.log("AVG SPEED:", avgSpeed);
 
     let ignitionOnMs = 0;
     for (let i = 0; i < locations.length - 1; i += 1) {

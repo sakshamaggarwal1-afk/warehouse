@@ -27,9 +27,29 @@ export class VehicleLocationController {
   }
 
   async analytics(req: Request, res: Response): Promise<void> {
-    const data = await vehicleLocationService.getAnalytics(req.params.vehicleId);
-    res.json(data);
-  }
+
+  const from = req.query.from
+    ? new Date(String(req.query.from))
+    : undefined;
+
+  const to = req.query.to
+    ? new Date(String(req.query.to))
+    : undefined;
+
+  console.log("ANALYTICS FILTER:", {
+    vehicleId: req.params.vehicleId,
+    from,
+    to,
+  });
+
+  const data = await vehicleLocationService.getAnalytics(
+    req.params.vehicleId,
+    from,
+    to
+  );
+
+  res.json(data);
+}
 
   async timeline(req: Request, res: Response): Promise<void> {
     const MAX_TIMELINE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;

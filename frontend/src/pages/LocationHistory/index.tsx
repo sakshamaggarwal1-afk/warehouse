@@ -426,8 +426,7 @@ const loadTimeline = async (overrideBucket?: BucketType) => {
       </Card>
 
       <Grid container spacing={2}>
-        <Grid item xs={12} md={12}><Card><CardContent>{mapElement}</CardContent></Card></Grid>
-     
+        <Grid item xs={12} md={12}><Card><CardContent>{mapElement}</CardContent></Card></Grid>     
       </Grid>
 
       <Dialog fullScreen open={fullscreenOpen} onClose={() => setFullscreenOpen(false)}>
