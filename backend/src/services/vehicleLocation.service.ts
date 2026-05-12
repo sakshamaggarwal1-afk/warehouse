@@ -106,8 +106,6 @@ export class VehicleLocationService {
     }
   }
 
-
-
    public async getVehicleById(vehicleId: string) {
     return Vehicle.findById(vehicleId).lean();
   }
@@ -285,19 +283,19 @@ export class VehicleLocationService {
     .lean(),
 ]);
 
-const sosLogs = await VehicleSOS.find({
-  vehicleId: new Types.ObjectId(vehicleId),
-  ...(from && to
-    ? {
-        createdAt: {
-          $gte: from,
-          $lte: to,
-        },
-      }
-    : {}),
-})
-  .sort({ createdAt: -1 })
-  .lean();
+    const sosLogs = await VehicleSOS.find({
+      vehicleId: new Types.ObjectId(vehicleId),
+      ...(from && to
+        ? {
+            createdAt: {
+              $gte: from,
+              $lte: to,
+            },
+          }
+        : {}),
+    })
+      .sort({ createdAt: -1 })
+      .lean();
 
       const totalSpeed = locations.reduce(
         (sum, item) => sum + (Number(item.speed) || 0),
@@ -564,10 +562,6 @@ const sosLogs = await VehicleSOS.find({
 }
 
   
-
-  
-
-
 async getLatestLocationsOfAllVehicles() {
   return VehicleLocation.aggregate([
     {
@@ -619,10 +613,6 @@ async getLatestLocationsOfAllVehicles() {
     },
   ]).allowDiskUse(true);
 }
-
-
-  
-
 
 //   async getTimeline(params) {
 //   const matchStage = {

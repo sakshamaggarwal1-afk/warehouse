@@ -214,7 +214,7 @@ export const initSocket = (server: HttpServer): Server => {
     /* -------------------------------------------------- */
     const changeStream = VehicleLocation.watch([], {
       fullDocument: "updateLookup",
-    });
+    });     
 
     changeStream.on("change", async (change) => {
       if (change.operationType !== "insert") return;
