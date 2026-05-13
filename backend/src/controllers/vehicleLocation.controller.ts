@@ -59,6 +59,9 @@ export class VehicleLocationController {
     const bucket = String(req.query.bucket || 'month') as "month" | "week" | "day" | "hour" | "minute" | "second";
     const binSize = Math.max(1, Number(req.query.binSize || 1));
 
+    const limit = Math.min(10000, Number(req.query.limit || 10000));
+     const page = Math.max(1, Number(req.query.page || 1));
+
 
     console.log("TIMELINE PARAMS:", {
     vehicleIds,
@@ -87,13 +90,15 @@ export class VehicleLocationController {
     // }
 
     const items = await vehicleLocationService.getTimeline({
-      vehicleIds,
-      from,
-      to,
-      bucket,
-      binSize,
-      excludeSimulation: req.query.excludeSimulation !== 'false',
-    });
+  vehicleIds,
+  from,
+  to,
+  bucket,
+  binSize,
+  limit,
+  page,
+  excludeSimulation: req.query.excludeSimulation !== 'false',
+});
 
     res.json({ items, total: items.length });
   }

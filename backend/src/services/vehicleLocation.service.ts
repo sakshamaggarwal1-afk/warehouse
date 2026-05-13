@@ -440,6 +440,8 @@ export class VehicleLocationService {
   to: Date;
   bucket: "month" | "week" | "day" | "hour" | "minute" | "second";
   binSize?: number;
+  limit?: number;
+page?: number;
   excludeSimulation?: boolean;
 }) {
   const vehicleObjectIds = params.vehicleIds.map(id => new Types.ObjectId(id));
@@ -465,7 +467,8 @@ export class VehicleLocationService {
   if (params.bucket === "second" && (params.binSize || 1) === 1) {
     const raw = await VehicleLocationHistory.find(matchStage)
       .sort({ time: 1 }) // timeline ke liye ascending
-      .limit(1000000)
+      .skip(((params.page || 1) - 1) * (params.limit || 10000))
+      .limit(params.limit || 10000)
       .lean();
 
     console.log("RAW DATA COUNT (SECOND MODE):", raw.length);
@@ -553,7 +556,7 @@ export class VehicleLocationService {
     },
 
     { $sort: { bucketTime: 1 } },
-    { $limit: 500000 },
+    { $limit: params.limit || 10000 },
   ]).allowDiskUse(true);
 
   console.log("AGGREGATED DATA COUNT:", data.length);
