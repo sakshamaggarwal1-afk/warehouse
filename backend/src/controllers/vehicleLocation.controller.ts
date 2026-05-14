@@ -52,15 +52,21 @@ export class VehicleLocationController {
 }
 
   async timeline(req: Request, res: Response): Promise<void> {
-    const MAX_TIMELINE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_TIMELINE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
     const vehicleIds = String(req.query.vehicleIds || '').split(',').map((id) => id.trim()).filter(Boolean);
     const from = req.query.from ? new Date(String(req.query.from)) : new Date(Date.now() - MAX_TIMELINE_WINDOW_MS);
     const to = req.query.to ? new Date(String(req.query.to)) : new Date();
     const bucket = String(req.query.bucket || 'month') as "month" | "week" | "day" | "hour" | "minute" | "second";
     const binSize = Math.max(1, Number(req.query.binSize || 1));
 
+    
+
     const limit = Math.min(10000, Number(req.query.limit || 10000));
      const page = Math.max(1, Number(req.query.page || 1));
+     const north = req.query.north ? Number(req.query.north) : undefined;
+      const south = req.query.south ? Number(req.query.south) : undefined;
+      const east = req.query.east ? Number(req.query.east) : undefined;
+      const west = req.query.west ? Number(req.query.west) : undefined;
 
 
     console.log("TIMELINE PARAMS:", {
@@ -97,6 +103,10 @@ export class VehicleLocationController {
   binSize,
   limit,
   page,
+  north,
+  south,
+  east,
+  west,
   excludeSimulation: req.query.excludeSimulation !== 'false',
 });
 

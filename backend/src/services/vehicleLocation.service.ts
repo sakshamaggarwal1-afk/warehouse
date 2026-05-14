@@ -218,15 +218,11 @@ export class VehicleLocationService {
   }
 
   async getAnalytics(vehicleId: string, from?: Date, to?: Date) {
-    // const [locations, geofenceLogs, speedLogs, brakingLogs] = await Promise.all([
-    //   VehicleLocation.find({ vehicleId }).sort({ time: 1 }).lean(),
-    //   GeofenceLog.find({ vehicleId }).sort({ enter_time: -1 }).lean(),
-    //   VehicleSpeedStatus.find({ vehicleId }).sort({ time: -1 }).lean(),
-    //   VehicleBrakingStatus.find({ vehicleId }).sort({ time: -1 }).lean(),
-    // ]);
+   
 
     const [locations, geofenceLogs, speedLogs, brakingLogs] = await Promise.all([
-    VehicleLocation.find({
+    // VehicleLocation.find({
+    VehicleLocationHistory.find({
     vehicleId: new Types.ObjectId(vehicleId),
       ...(from && to
         ? {
@@ -442,14 +438,35 @@ export class VehicleLocationService {
   binSize?: number;
   limit?: number;
 page?: number;
+north?: number;
+south?: number;
+east?: number;
+west?: number;
   excludeSimulation?: boolean;
 }) {
   const vehicleObjectIds = params.vehicleIds.map(id => new Types.ObjectId(id));
 
   const matchStage: Record<string, any> = {
-    vehicleId: { $in: vehicleObjectIds },
-    time: { $gte: params.from, $lte: params.to },
+  vehicleId: { $in: vehicleObjectIds },
+  time: { $gte: params.from, $lte: params.to },
+};
+
+if (
+  params.north !== undefined &&
+  params.south !== undefined &&
+  params.east !== undefined &&
+  params.west !== undefined
+) {
+  matchStage.latitude = {
+    $gte: params.south,
+    $lte: params.north,
   };
+
+  matchStage.longitude = {
+    $gte: params.west,
+    $lte: params.east,
+  };
+}
 
   if (params.excludeSimulation !== false) {
     matchStage.source = { $ne: "simulation" };
@@ -556,7 +573,8 @@ page?: number;
     },
 
     { $sort: { bucketTime: 1 } },
-    { $limit: params.limit || 10000 },
+{ $skip: ((params.page || 1) - 1) * (params.limit || 10000) },
+{ $limit: params.limit || 10000 },
   ]).allowDiskUse(true);
 
   console.log("AGGREGATED DATA COUNT:", data.length);

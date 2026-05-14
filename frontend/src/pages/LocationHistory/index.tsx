@@ -69,8 +69,8 @@ const toInputDate = (d: Date) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-const HISTORY_WINDOW_HOURS = 24
-const HISTORY_WINDOW_MS = HISTORY_WINDOW_HOURS * 60 * 60 * 1000
+const HISTORY_WINDOW_DAYS = 30
+const HISTORY_WINDOW_MS = HISTORY_WINDOW_DAYS * 24 * 60 * 60 * 1000
 
 const LocationHistory = () => {
   const now = new Date()
@@ -174,7 +174,13 @@ const LocationHistory = () => {
 //   }
 
 
-const loadTimeline = async (overrideBucket?: BucketType) => {
+const loadTimeline = async (overrideBucket?: BucketType ,
+    bounds?: {
+    north: number
+    south: number
+    east: number
+    west: number
+  }) => {
   if (!selectedVehicleIds.length) {
     setError('Please select at least one vehicle')
     return
@@ -209,6 +215,10 @@ const loadTimeline = async (overrideBucket?: BucketType) => {
       to: finalTo,
       bucket: activeBucket,
       binSize: activeBinSize,
+      north: bounds?.north,
+south: bounds?.south,
+east: bounds?.east,
+west: bounds?.west,
       excludeSimulation: false,
     })
 
@@ -285,23 +295,82 @@ const loadTimeline = async (overrideBucket?: BucketType) => {
     return map
   }, [selectedVehicleIds])
 
-  const ZoomTracker = () => {
-    useMapEvents({
-      zoomend: (event) => {
-        const newZoom = event.target.getZoom()
-        setZoomLevel(newZoom)
+  // const ZoomTracker = () => {
+  //   useMapEvents({
+  //     zoomend: (event) => {
+  //       const newZoom = event.target.getZoom()
+  //       setZoomLevel(newZoom)
 
-        const nextBucket = bucketByZoom(newZoom)
-        if (nextBucket !== bucket) {
-          if (zoomLoadTimer.current) window.clearTimeout(zoomLoadTimer.current)
-          zoomLoadTimer.current = window.setTimeout(() => {
-            loadTimeline(nextBucket)
-          }, 350)
+  //       const nextBucket = bucketByZoom(newZoom)
+  //       if (nextBucket !== bucket) {
+  //         if (zoomLoadTimer.current) window.clearTimeout(zoomLoadTimer.current)
+  //         zoomLoadTimer.current = window.setTimeout(() => {
+  //           loadTimeline(nextBucket)
+  //         }, 350)
+  //       }
+  //     },
+  //   })
+  //   return null
+  // }
+
+  const ZoomTracker = () => {
+  useMapEvents({
+    zoomend: (event) => {
+      const map = event.target
+
+      const newZoom = map.getZoom()
+      setZoomLevel(newZoom)
+
+      const nextBucket = bucketByZoom(newZoom)
+
+      const bounds = map.getBounds()
+
+      const mapBounds = {
+        north: bounds.getNorth(),
+        south: bounds.getSouth(),
+        east: bounds.getEast(),
+        west: bounds.getWest(),
+      }
+
+      if (nextBucket !== bucket) {
+        if (zoomLoadTimer.current) {
+          window.clearTimeout(zoomLoadTimer.current)
         }
-      },
-    })
-    return null
+
+        zoomLoadTimer.current = window.setTimeout(() => {
+          loadTimeline(nextBucket, mapBounds)
+        }, 350)
+      }
+    },
+
+    moveend: (event) => {
+  const map = event.target
+
+  const bounds = map.getBounds()
+
+  const mapBounds = {
+    north: bounds.getNorth(),
+    south: bounds.getSouth(),
+    east: bounds.getEast(),
+    west: bounds.getWest(),
   }
+
+  const currentZoom = map.getZoom()
+
+  const nextBucket = bucketByZoom(currentZoom)
+
+  if (zoomLoadTimer.current) {
+    window.clearTimeout(zoomLoadTimer.current)
+  }
+
+  zoomLoadTimer.current = window.setTimeout(() => {
+    loadTimeline(nextBucket, mapBounds)
+  }, 350)
+},
+  })
+
+  return null
+}
 
   const downloadCsv = () => {
     if (!points.length) return
@@ -404,7 +473,9 @@ const loadTimeline = async (overrideBucket?: BucketType) => {
             </Grid>
 
             <Grid item xs={12} md={2}>
-              <Button fullWidth variant='contained' onClick={() => loadTimeline('second')} sx={{ height: 56 }} disabled={loading}>Load History</Button>
+              <Button fullWidth variant='contained' 
+              onClick={() => loadTimeline(bucketByZoom(zoomLevel))} 
+              sx={{ height: 56 }} disabled={loading}>Load History</Button>
             </Grid>
 
             <Grid item xs={12} md={2}>
@@ -416,7 +487,7 @@ const loadTimeline = async (overrideBucket?: BucketType) => {
           </Grid>
 
           <Stack direction='row' spacing={1} mt={2} flexWrap='wrap'>
-            <Chip color='warning' label='Range limited to last 24 hours' />
+<Chip color='warning' label='Range limited to last 30 days' />
             <Chip color='primary' label={`Current loading level: ${bucketLabelMap[bucket]}${bucket === "second" ? ` (${binSize}s)` : ""}`} />
             <Chip label={`Zoom: ${zoomLevel}`} />
             <Chip label={`Loaded points: ${points.length.toLocaleString()}`} />

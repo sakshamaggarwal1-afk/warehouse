@@ -4,26 +4,30 @@ import { VehicleLocationHistory } from "./src/models/VehicleLocationCoordinateHi
 const MONGO_URI =
   "mongodb://172.16.34.109:27017/vehicle_monitoring_system";
 
-// 👇 vehicleId
+// SECOND VEHICLE ID
 const VEHICLE_ID = new Types.ObjectId(
-  "69eb9e61f230ee60c0d1bdc7"
+  "6a04662f3b17f9bdbdf4f510"
 );
 
-const TOTAL_POINTS = 1000000;
+// 60 LAKH DATA
+const TOTAL_POINTS = 6000000;
+
 const BATCH_SIZE = 10000;
 
-// Route coordinates
+// Kashmir -> Kanyakumari Route
 const ROUTE = [
-  [28.4797616, 77.1021683],
-  [28.4815000, 77.1045000],
-  [28.4840000, 77.1080000],
-  [28.4870000, 77.1120000],
-  [28.4910000, 77.1170000],
-  [28.4960000, 77.1230000],
-  [28.5020000, 77.1300000],
-  [28.5090000, 77.1380000],
-  [28.5170000, 77.1470000],
-  [28.5260000, 77.1570000],
+  [34.0837, 74.7973], // Srinagar Kashmir
+  [33.7782, 76.5762],
+  [32.7266, 74.8570], // Jammu
+  [30.7333, 76.7794], // Chandigarh
+  [28.6139, 77.2090], // Delhi
+  [26.9124, 75.7873], // Jaipur
+  [23.0225, 72.5714], // Ahmedabad
+  [19.0760, 72.8777], // Mumbai
+  [15.2993, 74.1240], // Goa
+  [12.9716, 77.5946], // Bangalore
+  [10.8505, 76.2711], // Kerala
+  [8.0883, 77.5385], // Kanyakumari
 ];
 
 function interpolate(
@@ -40,28 +44,54 @@ async function populateData() {
 
     console.log("✅ MongoDB Connected");
 
+    const endDate = new Date();
+
+    // second wise history
     const startDate = new Date(
-      "2026-05-11T00:00:00.000Z"
+      endDate.getTime() -
+        TOTAL_POINTS * 1000
     );
-
-    const endDate = new Date(
-      "2026-05-12T23:59:59.000Z"
-    );
-
-    const totalTime =
-      endDate.getTime() - startDate.getTime();
 
     let docs: any[] = [];
 
-    for (let i = 0; i < TOTAL_POINTS; i++) {
-      const routeIndex =
-        i % (ROUTE.length - 1);
+    // total route segments
+    const totalSegments =
+      ROUTE.length - 1;
 
-      const start = ROUTE[routeIndex];
-      const end = ROUTE[routeIndex + 1];
+    // equal points per segment
+    const pointsPerSegment =
+      Math.floor(
+        TOTAL_POINTS / totalSegments
+      );
 
-      const factor = (i % 1000) / 1000;
+    for (
+      let i = 0;
+      i < TOTAL_POINTS;
+      i++
+    ) {
+      // current segment
+      const routeIndex = Math.min(
+        totalSegments - 1,
+        Math.floor(
+          i / pointsPerSegment
+        )
+      );
 
+      const start =
+        ROUTE[routeIndex];
+
+      const end =
+        ROUTE[routeIndex + 1];
+
+      // local movement in segment
+      const localIndex =
+        i % pointsPerSegment;
+
+      const factor =
+        localIndex /
+        pointsPerSegment;
+
+      // interpolate location
       let latitude = interpolate(
         start[0],
         end[0],
@@ -76,14 +106,16 @@ async function populateData() {
 
       // realistic GPS drift
       latitude +=
-        (Math.random() - 0.5) * 0.00002;
+        (Math.random() - 0.5) *
+        0.0001;
 
       longitude +=
-        (Math.random() - 0.5) * 0.00002;
+        (Math.random() - 0.5) *
+        0.0001;
 
       const currentTime = new Date(
         startDate.getTime() +
-          (i / TOTAL_POINTS) * totalTime
+          i * 1000
       );
 
       docs.push({
@@ -101,8 +133,12 @@ async function populateData() {
           longitude.toFixed(7)
         ),
 
+        elevation: Math.floor(
+          100 + Math.random() * 500
+        ),
+
         speed: Math.floor(
-          20 + Math.random() * 80
+          30 + Math.random() * 70
         ),
 
         angle: Math.floor(
@@ -115,19 +151,26 @@ async function populateData() {
 
         createdBy: "SYSTEM",
 
-        createdLocalDateTime: currentTime,
+        createdLocalDateTime:
+          currentTime,
 
         createdOffset: "+05:30",
 
-        createdTimezone: "Asia/Calcutta",
+        createdTimezone:
+          "Asia/Kolkata",
 
-        createdUtcDateTime: currentTime,
+        createdUtcDateTime:
+          currentTime,
 
         createdAt: currentTime,
+
         updatedAt: currentTime,
       });
 
-      if (docs.length >= BATCH_SIZE) {
+      // batch insert
+      if (
+        docs.length >= BATCH_SIZE
+      ) {
         await VehicleLocationHistory.insertMany(
           docs,
           {
@@ -136,13 +179,16 @@ async function populateData() {
         );
 
         console.log(
-          `✅ Inserted ${i + 1} / ${TOTAL_POINTS}`
+          `✅ Inserted ${
+            i + 1
+          } / ${TOTAL_POINTS}`
         );
 
         docs = [];
       }
     }
 
+    // remaining docs
     if (docs.length > 0) {
       await VehicleLocationHistory.insertMany(
         docs,
@@ -153,12 +199,16 @@ async function populateData() {
     }
 
     console.log(
-      "🔥 10 LAKH DATA POINTS INSERTED"
+      "🔥 60 LAKH CONNECTED INDIA ROUTE DATA INSERTED"
     );
 
     process.exit(0);
   } catch (error) {
-    console.error("❌ ERROR:", error);
+    console.error(
+      "❌ ERROR:",
+      error
+    );
+
     process.exit(1);
   }
 }
