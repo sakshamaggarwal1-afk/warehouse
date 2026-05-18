@@ -62,7 +62,14 @@ const bucketLabelMap: Record<BucketType, string> = {
 }
 
 
-const getBinSizeByZoom = (zoom: number) => (zoom >= 16 ? 5 : 1)
+// const getBinSizeByZoom = (zoom: number) => (zoom >= 16 ? 5 : 1)
+
+const getBinSizeByZoom = (zoom: number) => {
+  if (zoom >= 18) return 1
+  if (zoom >= 16) return 5
+  if (zoom >= 14) return 15
+  return 30
+}
 
 const toInputDate = (d: Date) => {
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -313,15 +320,102 @@ west: bounds?.west,
   //   return null
   // }
 
-  const ZoomTracker = () => {
+//   const ZoomTracker = () => {
+//   useMapEvents({
+//     zoomend: (event) => {
+//       const map = event.target
+
+//       const newZoom = map.getZoom()
+//       setZoomLevel(newZoom)
+
+//       const nextBucket = bucketByZoom(newZoom)
+
+//       const bounds = map.getBounds()
+
+//       const mapBounds = {
+//         north: bounds.getNorth(),
+//         south: bounds.getSouth(),
+//         east: bounds.getEast(),
+//         west: bounds.getWest(),
+//       }
+
+//       if (nextBucket !== bucket) {
+//         if (zoomLoadTimer.current) {
+//           window.clearTimeout(zoomLoadTimer.current)
+//         }
+
+//         zoomLoadTimer.current = window.setTimeout(() => {
+//           loadTimeline(nextBucket, mapBounds)
+//         }, 350)
+//       }
+//     },
+
+//     moveend: (event) => {
+//   const map = event.target
+
+//   const bounds = map.getBounds()
+
+//   const mapBounds = {
+//     north: bounds.getNorth(),
+//     south: bounds.getSouth(),
+//     east: bounds.getEast(),
+//     west: bounds.getWest(),
+//   }
+
+//   const currentZoom = map.getZoom()
+
+//   const nextBucket = bucketByZoom(currentZoom)
+
+//   if (zoomLoadTimer.current) {
+//     window.clearTimeout(zoomLoadTimer.current)
+//   }
+
+//   zoomLoadTimer.current = window.setTimeout(() => {
+//     loadTimeline(nextBucket, mapBounds)
+//   }, 350)
+// },
+//   })
+
+//   return null
+// }
+
+// const ZoomTracker = () => {
+//   useMapEvents({
+//     moveend: (event) => {
+//       const map = event.target
+
+//       const bounds = map.getBounds()
+
+//       const mapBounds = {
+//         north: bounds.getNorth(),
+//         south: bounds.getSouth(),
+//         east: bounds.getEast(),
+//         west: bounds.getWest(),
+//       }
+
+//       const currentZoom = map.getZoom()
+
+//       setZoomLevel(currentZoom)
+
+//       const nextBucket = bucketByZoom(currentZoom)
+
+//       if (zoomLoadTimer.current) {
+//         window.clearTimeout(zoomLoadTimer.current)
+//       }
+
+//       zoomLoadTimer.current = window.setTimeout(() => {
+//         loadTimeline(nextBucket, mapBounds)
+//       }, 350)
+//     },
+//   })
+
+//   return null
+// }
+
+const ZoomTracker = () => {
   useMapEvents({
-    zoomend: (event) => {
+    moveend: (event) => {
       const map = event.target
-
-      const newZoom = map.getZoom()
-      setZoomLevel(newZoom)
-
-      const nextBucket = bucketByZoom(newZoom)
 
       const bounds = map.getBounds()
 
@@ -332,46 +426,24 @@ west: bounds?.west,
         west: bounds.getWest(),
       }
 
-      if (nextBucket !== bucket) {
-        if (zoomLoadTimer.current) {
-          window.clearTimeout(zoomLoadTimer.current)
-        }
+      const currentZoom = map.getZoom()
 
-        zoomLoadTimer.current = window.setTimeout(() => {
-          loadTimeline(nextBucket, mapBounds)
-        }, 350)
+      setZoomLevel(currentZoom)
+
+      const nextBucket = bucketByZoom(currentZoom)
+
+      if (zoomLoadTimer.current) {
+        window.clearTimeout(zoomLoadTimer.current)
       }
+
+      zoomLoadTimer.current = window.setTimeout(() => {
+        loadTimeline(nextBucket, mapBounds)
+      }, 350)
     },
-
-    moveend: (event) => {
-  const map = event.target
-
-  const bounds = map.getBounds()
-
-  const mapBounds = {
-    north: bounds.getNorth(),
-    south: bounds.getSouth(),
-    east: bounds.getEast(),
-    west: bounds.getWest(),
-  }
-
-  const currentZoom = map.getZoom()
-
-  const nextBucket = bucketByZoom(currentZoom)
-
-  if (zoomLoadTimer.current) {
-    window.clearTimeout(zoomLoadTimer.current)
-  }
-
-  zoomLoadTimer.current = window.setTimeout(() => {
-    loadTimeline(nextBucket, mapBounds)
-  }, 350)
-},
   })
 
   return null
 }
-
   const downloadCsv = () => {
     if (!points.length) return
 
@@ -478,7 +550,7 @@ west: bounds?.west,
               sx={{ height: 56 }} disabled={loading}>Load History</Button>
             </Grid>
 
-            <Grid item xs={12} md={2}>
+            <Grid item xs={12} md={2}> 
               <Stack direction='row' justifyContent='flex-end' spacing={1}>
                 <Button variant='outlined' startIcon={<DownloadIcon />} onClick={downloadCsv} disabled={!points.length}>CSV</Button>
                 <IconButton onClick={() => setFullscreenOpen(true)}><FullscreenIcon /></IconButton>
@@ -487,14 +559,14 @@ west: bounds?.west,
           </Grid>
 
           <Stack direction='row' spacing={1} mt={2} flexWrap='wrap'>
-<Chip color='warning' label='Range limited to last 30 days' />
+            <Chip color='warning' label='Range limited to last 30 days' />
             <Chip color='primary' label={`Current loading level: ${bucketLabelMap[bucket]}${bucket === "second" ? ` (${binSize}s)` : ""}`} />
             <Chip label={`Zoom: ${zoomLevel}`} />
             <Chip label={`Loaded points: ${points.length.toLocaleString()}`} />
             <Chip label='Flow: Month → Week → Day → Hour → Minute → Second' />
           </Stack>
         </CardContent>
-      </Card>
+      </Card> 
 
       <Grid container spacing={2}>
         <Grid item xs={12} md={12}><Card><CardContent>{mapElement}</CardContent></Card></Grid>     

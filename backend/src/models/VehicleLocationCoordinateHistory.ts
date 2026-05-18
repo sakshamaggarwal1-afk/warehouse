@@ -40,11 +40,11 @@ schema.index({
 
 schema.index({
   vehicleId: 1,
+  time: 1,
   latitude: 1,
   longitude: 1,
-  time: 1,
+  source: 1,
 });
-
 
 
 schema.plugin(auditPlugin);

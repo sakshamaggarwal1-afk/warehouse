@@ -452,6 +452,7 @@ west?: number;
 };
 
 if (
+  params.bucket === "second" &&
   params.north !== undefined &&
   params.south !== undefined &&
   params.east !== undefined &&
@@ -514,7 +515,7 @@ if (
     }));
   }
 
-  // 🔥 CASE 2: AGGREGATION (बाकी buckets)
+  // 🔥 CASE 2: AGGREGATION ( buckets)
   const data = await VehicleLocationHistory.aggregate([
     { $match: matchStage },
     { $sort: { vehicleId: 1, time: -1 } },
