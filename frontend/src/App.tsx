@@ -38,9 +38,15 @@ import { useEffect } from 'react'
 import { toast } from "react-toastify";
 import { API_ERROR_EVENT } from './services/apis/api-error-events';
 
-
+import WarehouseManagement from './pages/WarehouseManagement/WarehouseManagement'
 import SimManagement from './pages/SimManagement/SimManagement'
 import DeviceSimMapping from './pages/DeviceSimMapping/DeviceSimMapping'
+import SensorManagement from './pages/SensorManagement/SensorManagement'
+import WarehouseSensorMappingManagement from './pages/warehouse-sensor-mapping/WarehouseSensorMappingManagement';
+import SOSDashboard from './pages/SOSManagement/SOSDashboard';
+// import WarehouseSOSMapping from './pages/WarehouseSOSMapping/WarehouseSOSMapping';
+import WarehouseSOSMapping from './pages/WarehouseSOSMapping/WarehouseSOSMapping';
+// import SensorManagement from './pages/SensorManagement/SensorManagement';
 //@ts-ignore
 const { VITE_APP_BACKEND } = import.meta.env
 
@@ -406,6 +412,27 @@ socket.on("vehicle:accident:alert", (data) => {
   toast.warn(`🛑 Vehicle Accident Alert: ${resolveVehicleName(data)} (${data?.pitch ?? 0} → ${data?.roll ?? 0})`)
 })
 
+socket.on("newSOSAlert", (data) => {
+  console.log("🚨 SOS ALERT:", data);
+
+  toast.error(
+    `🚨 ${data.sosType} ALERT`,
+    {
+      autoClose: false,
+      closeOnClick: false,
+      draggable: false,
+    }
+  );
+});
+
+socket.on("sosResolved", (data) => {
+  console.log("✅ SOS RESOLVED:", data);
+
+  toast.success(
+    `✅ ${data.sosType} RESOLVED`
+  );
+});
+
 
   return () => {
     socket.off("connect");
@@ -415,6 +442,8 @@ socket.on("vehicle:accident:alert", (data) => {
     socket.off("vehicle:speed:alert");
     socket.off("vehicle:braking:alert");
     socket.off("vehicle:accident:alert");
+    socket.off("newSOSAlert");
+socket.off("sosResolved");
     
   };
 }, []);
@@ -439,6 +468,14 @@ socket.on("vehicle:accident:alert", (data) => {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<ProtectedRoute {... defaultProtectedRouteProps} outlet={<DashboardLayout />} />}>
+             <Route
+                  path="/warehouse-management"
+                  element={<WarehouseManagement />}
+                />
+                <Route
+  path="/sensor-management"
+  element={<SensorManagement />}
+/>
                <Route index element={<TrackingScreen />}></Route>
                <Route path="tracking" element={<TrackingScreen />} />
                <Route path="user" element={<UserManagementApi />} />
@@ -452,6 +489,20 @@ socket.on("vehicle:accident:alert", (data) => {
                <Route path="analytics" element={<AnalyticsScreen />} />
                <Route path="sims" element={<SimManagement />} />
                <Route path="device-sim-mapping" element={<DeviceSimMapping />} />
+               <Route
+                  path="/warehouse-sensor-mapping"
+                  element={<WarehouseSensorMappingManagement />}
+                />
+                <Route
+  path="/sos-dashboard"
+  element={<SOSDashboard />}
+/>
+
+<Route
+  path="/warehouse-sos-mapping"
+  element={<WarehouseSOSMapping />}
+/>
+              
             
             </Route>
 

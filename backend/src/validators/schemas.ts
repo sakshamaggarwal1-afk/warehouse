@@ -63,3 +63,61 @@ export const locationSchema: ValidatorFn = (body: any) => {
   ["name", "country", "state", "city"].forEach((f) => !body?.[f] && errors.push(`${f} is required`));
   return errors;
 };
+
+
+export const warehouseSchema: ValidatorFn = (body: any) => {
+  const errors: string[] = [];
+
+  [
+    "warehouseNumber",
+    "warehouseName",
+    "length",
+    "width",
+    "height",
+    "createdBy",
+    "createdLocalDateTime",
+    "createdUtcDateTime",
+    "createdTimezone",
+    "createdOffset",
+  ].forEach((f) => !body?.[f] && errors.push(`${f} is required`));
+
+  return errors;
+};
+
+export const sensorSchema: ValidatorFn = (body: any) => {
+  const errors: string[] = [];
+
+  [
+    "sensorName",
+    "sensorNumber",
+    "imeiNumber",
+    // "warehouseId",
+
+    "temperatureHighThreshold",
+    "temperatureLowThreshold",
+
+    "humidityHighThreshold",
+    "humidityLowThreshold",
+
+    "createdBy",
+    "createdLocalDateTime",
+    "createdUtcDateTime",
+    "createdTimezone",
+    "createdOffset",
+  ].forEach((f) => !body?.[f] && errors.push(`${f} is required`));
+
+  return errors;
+};
+
+export const warehouseSensorMappingSchema: ValidatorFn =
+  (body: any) => {
+    const errors: string[] = []
+
+    if (!body?.warehouseId)
+      errors.push('warehouseId is required')
+
+    if (!body?.sensorId)
+      errors.push('sensorId is required')
+
+    return errors
+  }

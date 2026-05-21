@@ -10,12 +10,16 @@ import { authMiddleware } from "./middleware/authMiddleware";
 import { errorMiddleware } from "./middleware/errorMiddleware";
 import { loggingMiddleware } from "./middleware/loggingMiddleware";
 import deviceSimMappingRoutes from "./routes/deviceSimMappingRoutes";
-
+import warehouseRoutes from "./routes/warehouse.routes";
 import vehicleSOSRoutes from "./routes/vehicleSOS.routes";
 import geofenceRoutes from "./routes/geofenceRoutes";
 import locationRoutes from "./routes/locationRoutes";
 import notificationRoutes from "./routes/notificationRoutes";
 import swaggerRoutes from "./routes/swaggerRoutes";
+import sensorRoutes from "./routes/sensor.routes";
+import warehouseSensorMappingRoutes from './routes/warehouseSensorMapping.routes'
+// import sosRoutes from "./routes/sos.route";
+import sosRoutes from "./routes/sos.route";
 import cors from "cors";
 const app = express();
 
@@ -29,9 +33,12 @@ app.use(
 
 app.use(express.json());
 app.use(loggingMiddleware);
+
+
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 app.use("/", swaggerRoutes);
 app.use("/auth", authRoutes);
+
 app.use("/bases", authMiddleware, baseRoutes);
 app.use("/users", authMiddleware, userRoutes);
 app.use("/vehicles", authMiddleware, vehicleRoutes);
@@ -42,8 +49,12 @@ app.use("/locations", authMiddleware, locationRoutes);
 app.use("/notifications", authMiddleware, notificationRoutes);
 app.use("/sims",authMiddleware,simMasterRoutes)
 app.use("/api/sos", vehicleSOSRoutes);
-
+app.use("/warehouses", warehouseRoutes);
+app.use("/sensors", sensorRoutes);
+app.use('/warehouse-sensor-mapping',warehouseSensorMappingRoutes)
+app.use("/sos", sosRoutes);
 app.use("/device-sim-mapping", authMiddleware, deviceSimMappingRoutes);
+
 
 app.use(errorMiddleware);
 

@@ -1,0 +1,400 @@
+import { useEffect, useState } from "react";
+
+import {
+  Alert,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  Grid,
+  Stack,
+  Typography,
+} from "@mui/material";
+
+import MuiAlert from "@mui/material/Alert";
+
+import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import LocalFireDepartmentIcon from "@mui/icons-material/LocalFireDepartment";
+import HealthAndSafetyIcon from "@mui/icons-material/HealthAndSafety";
+import SecurityIcon from "@mui/icons-material/Security";
+// import EmergencyIcon from "@mui/icons-material/Emergency";
+
+import { DataGrid, GridColDef } from "@mui/x-data-grid";
+
+import { socket } from "../../services/socket";
+
+const SOSDashboard = () => {
+  const [alerts, setAlerts] = useState<any[]>([]);
+
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    socket.on("newSOSAlert", (data) => {
+      setAlerts((prev) => [
+        {
+          id: data._id,
+          ...data,
+        },
+        ...prev,
+      ]);
+    });
+
+    socket.on("sosResolved", (data) => {
+      setAlerts((prev) =>
+        prev.map((x) =>
+          x._id === data._id
+            ? {
+                ...x,
+                status: "RESOLVED",
+              }
+            : x
+        )
+      );
+    });
+
+    return () => {
+      socket.off("newSOSAlert");
+      socket.off("sosResolved");
+    };
+  }, []);
+
+  const activeCount = alerts.filter(
+    (x) => x.status !== "RESOLVED"
+  ).length;
+
+  const resolvedCount = alerts.filter(
+    (x) => x.status === "RESOLVED"
+  ).length;
+
+  const cols: GridColDef[] = [
+    {
+      field: "sosType",
+      headerName: "SOS Type",
+      flex: 1,
+
+      renderCell: ({ row }) => {
+        const type = row.sosType;
+
+        let icon = (
+          <WarningAmberIcon />
+        );
+
+        if (type === "FIRE") {
+          icon = (
+            <LocalFireDepartmentIcon color="error" />
+          );
+        }
+
+        if (type === "MEDICAL") {
+          icon = (
+            <HealthAndSafetyIcon color="info" />
+          );
+        }
+
+        if (type === "PANIC") {
+          icon = (
+            <SecurityIcon color="warning" />
+          );
+        }
+
+        return (
+          <Stack
+            direction="row"
+            spacing={1}
+            alignItems="center"
+          >
+            {icon}
+
+            <Typography>
+              {type}
+            </Typography>
+          </Stack>
+        );
+      },
+    },
+
+    {
+      field: "warehouseId",
+      headerName: "Warehouse",
+      flex: 1,
+    },
+
+    {
+      field: "deviceId",
+      headerName: "Device ID",
+      flex: 1,
+    },
+
+    {
+      field: "message",
+      headerName: "Message",
+      flex: 1.5,
+    },
+
+    {
+      field: "status",
+      headerName: "Status",
+      flex: 1,
+
+      renderCell: ({ row }) => (
+        <Chip
+          label={row.status}
+          color={
+            row.status ===
+            "RESOLVED"
+              ? "success"
+              : "error"
+          }
+        />
+      ),
+    },
+
+    {
+      field: "createdAt",
+      headerName: "Time",
+      flex: 1.5,
+
+      renderCell: ({ row }) => (
+        <Typography>
+          {new Date(
+            row.createdAt
+          ).toLocaleString()}
+        </Typography>
+      ),
+    },
+
+    {
+      field: "actions",
+      headerName: "Actions",
+      flex: 1,
+
+      renderCell: ({ row }) => (
+        <Button
+          variant="contained"
+          color="success"
+          size="small"
+          disabled={
+            row.status ===
+            "RESOLVED"
+          }
+        >
+          Resolve
+        </Button>
+      ),
+    },
+  ];
+
+  return (
+    <Box
+      sx={{
+        maxWidth: 1700,
+        mx: "auto",
+        width: "100%",
+      }}
+    >
+      <Typography
+        variant="h4"
+        mb={3}
+        fontWeight="bold"
+      >
+        SOS Emergency Dashboard
+      </Typography>
+
+      {error && (
+        <Alert severity="error">
+          {error}
+        </Alert>
+      )}
+
+      {/* STATS */}
+      <Grid
+        container
+        spacing={2}
+        mb={3}
+      >
+        <Grid item xs={12} md={3}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6">
+                Total Alerts
+              </Typography>
+
+              <Typography variant="h3">
+                {alerts.length}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={12} md={3}>
+          <Card
+            sx={{
+              background:
+                "rgba(255,0,0,0.1)",
+            }}
+          >
+            <CardContent>
+              <Typography variant="h6">
+                Active Alerts
+              </Typography>
+
+              <Typography
+                variant="h3"
+                color="error"
+              >
+                {activeCount}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={12} md={3}>
+          <Card
+            sx={{
+              background:
+                "rgba(0,255,0,0.1)",
+            }}
+          >
+            <CardContent>
+              <Typography variant="h6">
+                Resolved
+              </Typography>
+
+              <Typography
+                variant="h3"
+                color="success.main"
+              >
+                {resolvedCount}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={12} md={3}>
+          <Card
+            sx={{
+              background:
+                "rgba(255,165,0,0.1)",
+            }}
+          >
+            <CardContent>
+              <Typography variant="h6">
+                System Status
+              </Typography>
+
+              <Chip
+                color="success"
+                label="LIVE"
+              />
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+
+      {/* SOS TYPES */}
+      <Grid
+        container
+        spacing={2}
+        mb={3}
+      >
+        {[
+          {
+            label: "FIRE",
+            icon: (
+              <LocalFireDepartmentIcon />
+            ),
+            color: "#ff4d4f",
+          },
+
+          {
+            label: "MEDICAL",
+            icon: (
+              <HealthAndSafetyIcon />
+            ),
+            color: "#1890ff",
+          },
+
+          {
+            label: "PANIC",
+            icon: (
+              <SecurityIcon />
+            ),
+            color: "#faad14",
+          },
+
+          {
+            label:
+              "TERROR ATTACK",
+            // icon: (
+            //   <EmergencyIcon />
+            // ),
+            color: "#722ed1",
+          },
+        ].map((x) => (
+          <Grid
+            item
+            xs={12}
+            md={3}
+            key={x.label}
+          >
+            <Card>
+              <CardContent>
+                <Stack
+                  direction="row"
+                  spacing={2}
+                  alignItems="center"
+                >
+                  <Box
+                    sx={{
+                      color: x.color,
+                    }}
+                  >
+                    {x.icon}
+                  </Box>
+
+                  <Box>
+                    <Typography variant="h6">
+                      {x.label}
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                    >
+                      Active SOS Type
+                    </Typography>
+                  </Box>
+                </Stack>
+              </CardContent>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
+
+      {/* LIVE ALERT TABLE */}
+      <Card>
+        <CardContent>
+          <Typography
+            variant="h6"
+            mb={2}
+          >
+            Live Emergency Alerts
+          </Typography>
+
+          <div
+            style={{
+              height: 600,
+            }}
+          >
+            <DataGrid
+              rows={alerts}
+              columns={cols}
+            />
+          </div>
+        </CardContent>
+      </Card>
+    </Box>
+  );
+};
+
+export default SOSDashboard;

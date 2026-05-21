@@ -43,7 +43,7 @@ import Stack from '@mui/material/Stack'
 import CircularProgress from '@mui/material/CircularProgress'
 import Paper from '@mui/material/Paper'
 import DirectionsBusIcon from '@mui/icons-material/DirectionsBus';
-
+import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import ConfirmationModal from '../logout/logout.component'
 import ProfileMenu from '../profilesetting'
 
@@ -103,6 +103,25 @@ const MainContent = styled(Box)(({ theme }) => ({
 // Sidebar menu structure
 const SIDEBAR_MENUS = [
   { label: 'Dashboard', name: 'Dashboard', icon: <DashboardIcon fontSize="small" />, path: '/', },
+   {
+  label: 'Warehouse Management',
+  name: 'Warehouse',
+  icon: <HomeIcon fontSize="small" />,
+  path: '/warehouse-management',
+},
+
+{
+  label: 'Sensor Management',
+  name: 'Sensor',
+  icon: <MemoryIcon fontSize="small" />,
+  path: '/sensor-management',
+},
+{
+  label: 'Warehouse Sensor Mapping',
+  name: 'W-S Mapping',
+  icon: <SyncAltRounded fontSize="small" />,
+  path: '/warehouse-sensor-mapping',
+},
 
   { label: 'User', name: 'User', icon: <PersonIcon fontSize="small" />, path: '/user' },
 
@@ -132,6 +151,12 @@ const SIDEBAR_MENUS = [
   { label: 'Vehicle History', name: 'History', icon: <TimelineIcon fontSize="small" />, path: '/location-history' },
 
   { label: 'Analytics', name: 'Analytics', icon: <InsightsIcon fontSize="small" />, path: '/analytics' },
+  {
+  label: 'SOS Dashboard',
+  name: 'SOS',
+  icon: <WarningAmberIcon fontSize="small" />,
+  path: '/sos-dashboard',
+},
 ]
 
 const DashboardLayout = () => {
