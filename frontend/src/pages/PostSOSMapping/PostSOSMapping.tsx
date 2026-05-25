@@ -26,8 +26,10 @@ const SOS_TYPES = [
   "EMERGENCY",
 ];
 
-const STORAGE_KEY =
-  "post_sos_mapping";
+//@ts-ignore
+const { VITE_APP_BACKEND } =
+  import.meta.env;
+
 
 const PostSOSMapping = () => {
 
@@ -44,68 +46,75 @@ const PostSOSMapping = () => {
     useState("");
 
   const loadPosts =
-    async () => {
+  async () => {
 
-      try {
+    try {
 
-        const res =
-          await fetch(
-            "http://localhost:5000/posts"
-          );
-
-        const data =
-          await res.json();
-
-        const apiPosts =
-          (data.data || []).map(
-            (x: any) => ({
-              id: x._id,
-              ...x,
-            })
-          );
-
-        const savedMappings =
-          JSON.parse(
-            localStorage.getItem(
-              STORAGE_KEY
-            ) || "[]"
-          );
-
-        const merged =
-          apiPosts.map(
-            (post: any) => {
-
-              const saved =
-                savedMappings.find(
-                  (x: any) =>
-                    x.id ===
-                    post.id
-                );
-
-              return {
-                ...post,
-
-                enabledSOS:
-                  saved?.enabledSOS ||
-                  [],
-              };
-            }
-          );
-
-        setPosts(merged);
-
-      } catch (e: any) {
-
-        setError(
-          e?.message ||
-            "Failed to load posts"
+      // POSTS API
+      const res =
+        await fetch(
+          `${VITE_APP_BACKEND}/posts`
         );
-      }
-    };
 
-  useEffect(() => {
-    loadPosts();
-  }, []);
+      const data =
+        await res.json();
+
+      const apiPosts =
+        (data.data || []).map(
+          (x: any) => ({
+            id: x._id,
+            ...x,
+          })
+        );
+
+      // MAPPING API
+      const mappingRes =
+        await fetch(
+  `${VITE_APP_BACKEND}/post-sos-mapping`
+);
+
+      const mappingData =
+        await mappingRes.json();
+
+      const mappings =
+        mappingData.data || [];
+
+      // MERGE POSTS + MAPPINGS
+      const merged =
+        apiPosts.map(
+          (post: any) => {
+
+            const found =
+              mappings.find(
+                (x: any) =>
+                  x.postId?._id ===
+                  post.id
+              );
+
+            return {
+              ...post,
+
+              enabledSOS:
+                found?.enabledSOS ||
+                [],
+            };
+          }
+        );
+
+      setPosts(merged);
+
+    } catch (e: any) {
+
+      setError(
+        e?.message ||
+          "Failed to load posts"
+      );
+    }
+  };
+
+useEffect(() => {
+  loadPosts();
+}, []);
 
   const toggleSOS = (
     type: string
@@ -130,8 +139,35 @@ const PostSOSMapping = () => {
     }
   };
 
+
+
+  ///
+
+
+
   const handleSave =
-    async () => {
+  async () => {
+
+    try {
+
+      await fetch(
+       `${VITE_APP_BACKEND}/post-sos-mapping`,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+
+          body: JSON.stringify({
+            postId:
+              selectedPost.id,
+
+            enabledSOS,
+          }),
+        }
+      );
 
       const updatedPosts =
         posts.map((x) =>
@@ -144,20 +180,19 @@ const PostSOSMapping = () => {
             : x
         );
 
-      setPosts(updatedPosts);
-
-      localStorage.setItem(
-        STORAGE_KEY,
-
-        JSON.stringify(
-          updatedPosts
-        )
+      setPosts(
+        updatedPosts
       );
 
       alert(
         "SOS Mapping Updated"
       );
-    };
+
+    } catch (err) {
+
+      console.error(err);
+    }
+  };
 
   const cols: GridColDef[] = [
     {
@@ -494,3 +529,5 @@ const PostSOSMapping = () => {
 };
 
 export default PostSOSMapping;
+
+

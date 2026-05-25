@@ -122,6 +122,12 @@ const SIDEBAR_MENUS = [
   icon: <SyncAltRounded fontSize="small" />,
   path: '/warehouse-sensor-mapping',
 },
+{
+  label: "Army Post",
+  name: "Post",
+  icon: <HomeIcon fontSize="small" />,
+  path: "/posts",
+},
 
 {
   label: 'Post SOS Configuration',
@@ -135,12 +141,7 @@ const SIDEBAR_MENUS = [
   icon: <WarningAmberIcon fontSize="small" />,
   path: '/sos-dashboard',
 },
-{
-  label: "Army Post",
-  name: "Post",
-  icon: <HomeIcon fontSize="small" />,
-  path: "/posts",
-},
+
 
   // { label: 'User', name: 'User', icon: <PersonIcon fontSize="small" />, path: '/user' },
 

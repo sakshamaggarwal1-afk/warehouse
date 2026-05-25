@@ -22,6 +22,8 @@ import warehouseSensorMappingRoutes from './routes/warehouseSensorMapping.routes
 import sosRoutes from "./routes/sos.route";
 import postRoutes from "./routes/post.route";
 import cors from "cors";
+import postSOSMappingRoutes
+from "./routes/postSOSMapping.routes";
 const app = express();
 
 app.use(
@@ -61,6 +63,10 @@ app.use("/sos", sosRoutes);
 app.use(
   "/posts",
   postRoutes
+);
+app.use(
+  "/post-sos-mapping",
+  postSOSMappingRoutes
 );
 app.use("/device-sim-mapping", authMiddleware, deviceSimMappingRoutes);
 
