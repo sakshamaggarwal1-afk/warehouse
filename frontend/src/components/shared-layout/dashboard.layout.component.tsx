@@ -124,10 +124,10 @@ const SIDEBAR_MENUS = [
 },
 
 {
-  label: 'Warehouse SOS Configuration',
-  name: 'Add SOS ',
+  label: 'Post SOS Configuration',
+  name: 'Post SOS',
   icon: <WarningAmberIcon fontSize="small" />,
-  path: '/warehouse-sos-mapping',
+  path: '/post-sos-mapping',
 },
  {
   label: 'SOS Dashboard',

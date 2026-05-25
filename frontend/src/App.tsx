@@ -45,7 +45,8 @@ import SensorManagement from './pages/SensorManagement/SensorManagement'
 import WarehouseSensorMappingManagement from './pages/warehouse-sensor-mapping/WarehouseSensorMappingManagement';
 import SOSDashboard from './pages/SOSManagement/SOSDashboard';
 // import WarehouseSOSMapping from './pages/WarehouseSOSMapping/WarehouseSOSMapping';
-import WarehouseSOSMapping from './pages/WarehouseSOSMapping/WarehouseSOSMapping';
+// import WarehouseSOSMapping from './pages/WarehouseSOSMapping/WarehouseSOSMapping';
+import PostSOSMapping from './pages/PostSOSMapping/PostSOSMapping';
 import PostManagement from './pages/PostManagement/PostManagement';
 // import SensorManagement from './pages/SensorManagement/SensorManagement';
 //@ts-ignore
@@ -500,8 +501,8 @@ socket.off("sosResolved");
 />
 
 <Route
-  path="/warehouse-sos-mapping"
-  element={<WarehouseSOSMapping />}
+  path="/post-sos-mapping"
+  element={<PostSOSMapping />}
 />
 <Route
   path="/posts"
