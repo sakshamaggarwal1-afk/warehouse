@@ -123,40 +123,48 @@ const SIDEBAR_MENUS = [
   path: '/warehouse-sensor-mapping',
 },
 
-  { label: 'User', name: 'User', icon: <PersonIcon fontSize="small" />, path: '/user' },
+{
+  label: 'Warehouse SOS Configuration',
+  name: 'Add SOS ',
+  icon: <WarningAmberIcon fontSize="small" />,
+  path: '/warehouse-sos-mapping',
+},
+ {
+  label: 'SOS Dashboard',
+  name: 'SOS Dashboard',
+  icon: <WarningAmberIcon fontSize="small" />,
+  path: '/sos-dashboard',
+},
 
-  { label: 'Location', name: 'Location', icon: <LocationSearchingIcon fontSize="small" />, path: '/location' },
-    { label: 'Base Geofencing', name: 'Base Geo', icon: <PolylineIcon fontSize="small" />, path: '/geofence' },
+  // { label: 'User', name: 'User', icon: <PersonIcon fontSize="small" />, path: '/user' },
+
+  // { label: 'Location', name: 'Location', icon: <LocationSearchingIcon fontSize="small" />, path: '/location' },
+  //   { label: 'Base Geofencing', name: 'Base Geo', icon: <PolylineIcon fontSize="small" />, path: '/geofence' },
 
 
-  { label: 'Base Unit', name: 'Base Unit', icon: <HomeIcon fontSize="small" />, path: '/bases' },
+  // { label: 'Base Unit', name: 'Base Unit', icon: <HomeIcon fontSize="small" />, path: '/bases' },
 
 
   // { label: 'Location-Base Mapping', name: 'Loc-Base Map', icon: <SyncAltRounded fontSize="small" />, path: '/location-base-mapping' },
 
-  { label: 'Vehicle', name: 'Vehicle', icon: <DirectionsBusIcon fontSize="small" />, path: '/vehicles' },
+  // { label: 'Vehicle', name: 'Vehicle', icon: <DirectionsBusIcon fontSize="small" />, path: '/vehicles' },
 
-  { label: 'Device', name: 'Device', icon: <MemoryIcon fontSize="small" />, path: '/devices' },
+  // { label: 'Device', name: 'Device', icon: <MemoryIcon fontSize="small" />, path: '/devices' },
 
-  { label: 'SIM Master', name: 'SIM Master', icon: <DeveloperBoardIcon fontSize="small" />, path: '/sims' },
+  // { label: 'SIM Master', name: 'SIM Master', icon: <DeveloperBoardIcon fontSize="small" />, path: '/sims' },
 
-  { label: 'Device-SIM Mapping', name: 'Dev-SIM Map', icon: <SyncAltRounded fontSize="small" />, path: '/device-sim-mapping' },
+  // { label: 'Device-SIM Mapping', name: 'Dev-SIM Map', icon: <SyncAltRounded fontSize="small" />, path: '/device-sim-mapping' },
 
   // { label: 'Vehicle-Device Mapping', name: 'Veh-Dev Map', icon: <SyncAltRounded fontSize="small" />, path: '/vehicle-device-mapping' },
 
   // { label: 'Base-Vehicle Mapping', name: 'Base-Veh Map', icon: <SyncAltRounded fontSize="small" />, path: '/base-vehicle-mapping' },
 
-  { label: 'Live Tracking', name: 'Live Track', icon: <TrackChangesIcon fontSize="small" />, path: '/tracking' },
+  // { label: 'Live Tracking', name: 'Live Track', icon: <TrackChangesIcon fontSize="small" />, path: '/tracking' },
 
-  { label: 'Vehicle History', name: 'History', icon: <TimelineIcon fontSize="small" />, path: '/location-history' },
+  // { label: 'Vehicle History', name: 'History', icon: <TimelineIcon fontSize="small" />, path: '/location-history' },
 
-  { label: 'Analytics', name: 'Analytics', icon: <InsightsIcon fontSize="small" />, path: '/analytics' },
-  {
-  label: 'SOS Dashboard',
-  name: 'SOS',
-  icon: <WarningAmberIcon fontSize="small" />,
-  path: '/sos-dashboard',
-},
+  // { label: 'Analytics', name: 'Analytics', icon: <InsightsIcon fontSize="small" />, path: '/analytics' },
+ 
 ]
 
 const DashboardLayout = () => {

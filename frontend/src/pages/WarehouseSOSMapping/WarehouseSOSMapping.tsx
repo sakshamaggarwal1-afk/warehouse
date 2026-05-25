@@ -38,6 +38,8 @@ const WarehouseSOSMapping = () => {
 
   const [error, setError] =
     useState("");
+    const STORAGE_KEY =
+  "warehouse_sos_mapping";
 
   const loadWarehouses =
     async () => {
@@ -45,14 +47,43 @@ const WarehouseSOSMapping = () => {
         const data =
           await warehouseService.getWarehouses();
 
-        setWarehouses(
-          (data.items ||
-            data.data ||
-            []).map((x: any) => ({
-            id: x._id,
-            ...x,
-          }))
+       const apiWarehouses =
+  (data.items ||
+    data.data ||
+    []).map((x: any) => ({
+    id: x._id,
+    ...x,
+  }));
+
+const savedMappings =
+  JSON.parse(
+    localStorage.getItem(
+      STORAGE_KEY
+    ) || "[]"
+  );
+
+const merged =
+  apiWarehouses.map(
+    (warehouse: any) => {
+
+      const saved =
+        savedMappings.find(
+          (x: any) =>
+            x.id ===
+            warehouse.id
         );
+
+      return {
+        ...warehouse,
+
+        enabledSOS:
+          saved?.enabledSOS ||
+          [],
+      };
+    }
+  );
+
+setWarehouses(merged);
       } catch (e: any) {
         setError(
           e?.message ||
@@ -84,11 +115,11 @@ const WarehouseSOSMapping = () => {
     }
   };
 
- const handleSave =
+const handleSave =
   async () => {
 
-    setWarehouses((prev) =>
-      prev.map((x) =>
+    const updatedWarehouses =
+      warehouses.map((x) =>
         x.id ===
         selectedWarehouse.id
           ? {
@@ -96,6 +127,17 @@ const WarehouseSOSMapping = () => {
               enabledSOS,
             }
           : x
+      );
+
+    setWarehouses(
+      updatedWarehouses
+    );
+
+    localStorage.setItem(
+      STORAGE_KEY,
+
+      JSON.stringify(
+        updatedWarehouses
       )
     );
 
@@ -152,7 +194,7 @@ const WarehouseSOSMapping = () => {
             ]);
           }}
         >
-          Configure
+          Add SOS
         </Button>
       ),
     },

@@ -39,9 +39,14 @@ const sosSchema = new Schema(
     },
 
     resolvedAt: {
-      type: Date,
-      default: null,
-    },
+  type: Date,
+  default: null,
+},
+
+resolvedBy: {
+  type: String,
+  default: null,
+},
   },
   {
     timestamps: true,

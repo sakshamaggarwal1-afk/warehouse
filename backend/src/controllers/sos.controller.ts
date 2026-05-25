@@ -80,7 +80,10 @@ export const resolveSOS = async (
     const { id } = req.params;
 
     const result =
-      await SOSService.resolveSOS(id);
+  await SOSService.resolveSOS(
+    id,
+    "Admin"
+  );
 
     if (!result) {
       return res.status(404).json({

@@ -11,7 +11,8 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-
+//@ts-ignore
+const { VITE_APP_BACKEND } = import.meta.env;
 import MuiAlert from "@mui/material/Alert";
 
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
@@ -19,6 +20,7 @@ import LocalFireDepartmentIcon from "@mui/icons-material/LocalFireDepartment";
 import HealthAndSafetyIcon from "@mui/icons-material/HealthAndSafety";
 import SecurityIcon from "@mui/icons-material/Security";
 // import EmergencyIcon from "@mui/icons-material/Emergency";
+import GppMaybeIcon from "@mui/icons-material/GppMaybe";
 
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 
@@ -30,6 +32,35 @@ const SOSDashboard = () => {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const loadSOS =
+  async () => {
+
+    try {
+
+      const res =
+        await fetch(
+          `${VITE_APP_BACKEND}/sos`
+        );
+
+      const data =
+        await res.json();
+
+      setAlerts(
+        (data.data || []).map(
+          (x: any) => ({
+            id: x._id,
+            ...x,
+          })
+        )
+      );
+
+    } catch (err) {
+
+      console.error(err);
+    }
+  };
+
+loadSOS();
     socket.on("newSOSAlert", (data) => {
       setAlerts((prev) => [
         {
@@ -41,17 +72,30 @@ const SOSDashboard = () => {
     });
 
     socket.on("sosResolved", (data) => {
-      setAlerts((prev) =>
-        prev.map((x) =>
-          x._id === data._id
-            ? {
-                ...x,
-                status: "RESOLVED",
-              }
-            : x
-        )
-      );
-    });
+
+  console.log(
+    "SOS RESOLVED:",
+    data
+  );
+
+  setAlerts((prev) =>
+    prev.map((x) =>
+      x._id === data._id
+        ? {
+            ...x,
+
+            status: "RESOLVED",
+
+            resolvedAt:
+              data.resolvedAt,
+
+            resolvedBy:
+              data.resolvedBy,
+          }
+        : x
+    )
+  );
+});
 
     return () => {
       socket.off("newSOSAlert");
@@ -62,6 +106,37 @@ const SOSDashboard = () => {
   const activeCount = alerts.filter(
     (x) => x.status !== "RESOLVED"
   ).length;
+  const fireCount = alerts.filter(
+  (x) =>
+    x.sosType === "FIRE" &&
+    x.status !== "RESOLVED"
+).length;
+
+const medicalCount = alerts.filter(
+  (x) =>
+    x.sosType === "MEDICAL" &&
+    x.status !== "RESOLVED"
+).length;
+
+const panicCount = alerts.filter(
+  (x) =>
+    x.sosType === "PANIC" &&
+    x.status !== "RESOLVED"
+).length;
+
+const terrorCount = alerts.filter(
+  (x) =>
+    x.sosType ===
+      "TERROR_ATTACK" &&
+    x.status !== "RESOLVED"
+).length;
+
+const emergencyCount = alerts.filter(
+  (x) =>
+    x.sosType ===
+      "EMERGENCY" &&
+    x.status !== "RESOLVED"
+).length;
 
   const resolvedCount = alerts.filter(
     (x) => x.status === "RESOLVED"
@@ -114,11 +189,23 @@ const SOSDashboard = () => {
       },
     },
 
-    {
-      field: "warehouseId",
-      headerName: "Warehouse",
-      flex: 1,
-    },
+   {
+  field: "warehouseId",
+  headerName: "Warehouse",
+  flex: 1.2,
+
+  renderCell: ({ row }) => (
+    <Typography>
+      {
+        row.warehouseId
+          ?.warehouseNumber ||
+        row.warehouseId
+          ?.warehouseName ||
+        "-"
+      }
+    </Typography>
+  ),
+},
 
     {
       field: "deviceId",
@@ -163,26 +250,68 @@ const SOSDashboard = () => {
         </Typography>
       ),
     },
-
     {
-      field: "actions",
-      headerName: "Actions",
-      flex: 1,
+  field: "resolvedBy",
+  headerName: "Resolved By",
+  flex: 1,
+},
 
-      renderCell: ({ row }) => (
-        <Button
-          variant="contained"
-          color="success"
-          size="small"
-          disabled={
-            row.status ===
-            "RESOLVED"
-          }
-        >
-          Resolve
-        </Button>
-      ),
+{
+  field: "resolvedAt",
+  headerName: "Resolved Time",
+  flex: 1.5,
+
+  renderCell: ({ row }) => (
+    <Typography>
+      {row.resolvedAt
+        ? new Date(
+            row.resolvedAt
+          ).toLocaleString()
+        : "-"}
+    </Typography>
+  ),
+},
+
+   {
+  field: "actions",
+  headerName: "Actions",
+  flex: 1,
+
+  renderCell: ({ row }) => (
+    <Button
+      variant="contained"
+      color="success"
+      size="small"
+      disabled={
+        row.status ===
+        "RESOLVED"
+      }
+      onClick={async () => {
+
+      await fetch(
+  `${VITE_APP_BACKEND}/sos/${row.id}/resolve`,
+  {
+    method: "PATCH",
+
+    headers: {
+      "Content-Type":
+        "application/json",
     },
+
+    body: JSON.stringify({
+      resolvedBy: "Admin",
+    }),
+  }
+);
+      }}
+    >
+      {row.status ===
+      "RESOLVED"
+        ? "RESOLVED"
+        : "RESOLVE"}
+    </Button>
+  ),
+},
   ];
 
   return (
@@ -282,6 +411,7 @@ const SOSDashboard = () => {
               <Typography variant="h6">
                 System Status
               </Typography>
+              <br/>
 
               <Chip
                 color="success"
@@ -299,39 +429,51 @@ const SOSDashboard = () => {
         mb={3}
       >
         {[
-          {
-            label: "FIRE",
-            icon: (
-              <LocalFireDepartmentIcon />
-            ),
-            color: "#ff4d4f",
-          },
+  {
+    label: "FIRE",
+    icon: (
+      <LocalFireDepartmentIcon />
+    ),
+    color: "#ff4d4f",
+    count: fireCount,
+  },
 
-          {
-            label: "MEDICAL",
-            icon: (
-              <HealthAndSafetyIcon />
-            ),
-            color: "#1890ff",
-          },
+  {
+    label: "MEDICAL",
+    icon: (
+      <HealthAndSafetyIcon />
+    ),
+    color: "#1890ff",
+    count: medicalCount,
+  },
 
-          {
-            label: "PANIC",
-            icon: (
-              <SecurityIcon />
-            ),
-            color: "#faad14",
-          },
+  {
+    label: "PANIC",
+    icon: (
+      <SecurityIcon />
+    ),
+    color: "#faad14",
+    count: panicCount,
+  },
 
-          {
-            label:
-              "TERROR ATTACK",
-            // icon: (
-            //   <EmergencyIcon />
-            // ),
-            color: "#722ed1",
-          },
-        ].map((x) => (
+  {
+    label: "TERROR ATTACK",
+    icon: (
+      <GppMaybeIcon />
+    ),
+    color: "#722ed1",
+    count: terrorCount,
+  },
+
+  {
+    label: "EMERGENCY",
+    icon: (
+      <WarningAmberIcon />
+    ),
+    color: "#ff7875",
+    count: emergencyCount,
+  },
+].map((x) => (
           <Grid
             item
             xs={12}
@@ -358,11 +500,9 @@ const SOSDashboard = () => {
                       {x.label}
                     </Typography>
 
-                    <Typography
-                      variant="body2"
-                    >
-                      Active SOS Type
-                    </Typography>
+                   <Typography variant="body2">
+  {x.count} Active Alerts
+</Typography>
                   </Box>
                 </Stack>
               </CardContent>

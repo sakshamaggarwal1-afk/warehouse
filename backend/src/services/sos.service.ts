@@ -3,8 +3,14 @@ import SOS from "../models/sos.model";
 const createSOS = async (
   payload: any
 ) => {
-  const result =
+
+  const createdSOS =
     await SOS.create(payload);
+
+  const result =
+    await SOS.findById(
+      createdSOS._id
+    ).populate("warehouseId");
 
   return result;
 };
@@ -20,14 +26,18 @@ const getAllSOS = async (
 };
 
 const resolveSOS = async (
-  id: string
+  id: string,
+  resolvedBy: string
 ) => {
   const result =
     await SOS.findByIdAndUpdate(
       id,
       {
         status: "RESOLVED",
+
         resolvedAt: new Date(),
+
+        resolvedBy,
       },
       {
         new: true,
