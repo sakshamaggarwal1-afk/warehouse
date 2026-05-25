@@ -46,6 +46,7 @@ import WarehouseSensorMappingManagement from './pages/warehouse-sensor-mapping/W
 import SOSDashboard from './pages/SOSManagement/SOSDashboard';
 // import WarehouseSOSMapping from './pages/WarehouseSOSMapping/WarehouseSOSMapping';
 import WarehouseSOSMapping from './pages/WarehouseSOSMapping/WarehouseSOSMapping';
+import PostManagement from './pages/PostManagement/PostManagement';
 // import SensorManagement from './pages/SensorManagement/SensorManagement';
 //@ts-ignore
 const { VITE_APP_BACKEND } = import.meta.env
@@ -501,6 +502,10 @@ socket.off("sosResolved");
 <Route
   path="/warehouse-sos-mapping"
   element={<WarehouseSOSMapping />}
+/>
+<Route
+  path="/posts"
+  element={<PostManagement />}
 />
               
             

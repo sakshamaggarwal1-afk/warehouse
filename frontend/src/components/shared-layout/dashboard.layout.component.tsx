@@ -135,6 +135,12 @@ const SIDEBAR_MENUS = [
   icon: <WarningAmberIcon fontSize="small" />,
   path: '/sos-dashboard',
 },
+{
+  label: "Army Post",
+  name: "Post",
+  icon: <HomeIcon fontSize="small" />,
+  path: "/posts",
+},
 
   // { label: 'User', name: 'User', icon: <PersonIcon fontSize="small" />, path: '/user' },
 

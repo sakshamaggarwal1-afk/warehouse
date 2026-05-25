@@ -2,11 +2,11 @@ import mongoose, { Schema } from "mongoose";
 
 const sosSchema = new Schema(
   {
-    warehouseId: {
-      type: Schema.Types.ObjectId,
-      ref: "Warehouse",
-      required: true,
-    },
+    postId: {
+  type: Schema.Types.ObjectId,
+  ref: "Post",
+  required: true,
+},
 
     deviceId: {
       type: String,
@@ -54,7 +54,7 @@ resolvedBy: {
 );
 
 const SOS = mongoose.model(
-  "SOS",
+  "SOS", 
   sosSchema
 );
 

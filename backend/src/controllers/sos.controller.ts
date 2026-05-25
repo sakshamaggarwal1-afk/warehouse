@@ -49,10 +49,10 @@ export const getSOS = async (
         req.query.sosType;
     }
 
-    if (req.query.warehouseId) {
-      query.warehouseId =
-        req.query.warehouseId;
-    }
+   if (req.query.postId) {
+  query.postId =
+    req.query.postId;
+}
 
     const result =
       await SOSService.getAllSOS(

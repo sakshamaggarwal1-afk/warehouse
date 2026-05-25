@@ -190,17 +190,15 @@ const emergencyCount = alerts.filter(
     },
 
    {
-  field: "warehouseId",
-  headerName: "Warehouse",
+  field: "postId",
+headerName: "Post",
   flex: 1.2,
 
   renderCell: ({ row }) => (
     <Typography>
       {
-        row.warehouseId
-          ?.warehouseNumber ||
-        row.warehouseId
-          ?.warehouseName ||
+        row.postId?.postNumber ||
+        row.postId?.postName ||
         "-"
       }
     </Typography>

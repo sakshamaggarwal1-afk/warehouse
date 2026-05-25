@@ -20,6 +20,7 @@ import sensorRoutes from "./routes/sensor.routes";
 import warehouseSensorMappingRoutes from './routes/warehouseSensorMapping.routes'
 // import sosRoutes from "./routes/sos.route";
 import sosRoutes from "./routes/sos.route";
+import postRoutes from "./routes/post.route";
 import cors from "cors";
 const app = express();
 
@@ -57,6 +58,10 @@ app.use("/warehouses", warehouseRoutes);
 app.use("/sensors", sensorRoutes);
 app.use('/warehouse-sensor-mapping',warehouseSensorMappingRoutes)
 app.use("/sos", sosRoutes);
+app.use(
+  "/posts",
+  postRoutes
+);
 app.use("/device-sim-mapping", authMiddleware, deviceSimMappingRoutes);
 
 
