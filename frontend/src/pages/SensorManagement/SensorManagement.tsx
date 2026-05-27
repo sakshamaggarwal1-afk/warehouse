@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-
+import { socket } from '../../services/socket'
 import {
   Alert,
   Box,
@@ -36,6 +36,8 @@ const SensorManagement = () => {
   const [editId, setEditId] = useState('')
 
   const [editForm, setEditForm] = useState<any>({})
+  const [liveAlert, setLiveAlert] =
+  useState<any>(null)
 
   const [form, setForm] = useState({
     sensorName: '',
@@ -85,8 +87,24 @@ const SensorManagement = () => {
   }
 
   useEffect(() => {
-    load()
-  }, [])
+  load()
+
+  socket.on(
+    'sensorAlert',
+    (data) => {
+      console.log(
+        'LIVE ALERT',
+        data
+      )
+
+      setLiveAlert(data)
+    }
+  )
+
+  return () => {
+    socket.off('sensorAlert')
+  }
+}, [])
 
   const create = async () => {
     await sensorService.createSensor({
@@ -696,6 +714,55 @@ const SensorManagement = () => {
           {snack}
         </MuiAlert>
       </Snackbar>
+
+      <Snackbar
+  open={!!liveAlert}
+  autoHideDuration={5000}
+  onClose={() =>
+    setLiveAlert(null)
+  }
+  anchorOrigin={{
+    vertical: 'top',
+    horizontal: 'right',
+  }}
+  sx={{ zIndex: 999999 }}
+>
+  <MuiAlert
+    severity='error'
+    variant='filled'
+    onClose={() =>
+      setLiveAlert(null)
+    }
+  >
+    {liveAlert?.message}
+
+  <br />
+
+  Device ID:
+  {' '}
+  {liveAlert?.deviceId}
+
+  <br />
+
+  Sensor Number:
+  {' '}
+  {liveAlert?.sensorNumber}
+
+  <br />
+
+  Warehouse:
+  {' '}
+  {liveAlert?.warehouseName}
+
+  <br />
+
+  Current Value:
+  {' '}
+  {liveAlert?.currentValue}
+
+   
+  </MuiAlert>
+</Snackbar>
     </Box>
   )
 }

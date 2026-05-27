@@ -12,7 +12,7 @@ const sosSchema = new Schema(
       type: String,
       required: true,
       trim: true,
-    },
+    }, 
 
     sosType: {
       type: String,

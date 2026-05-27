@@ -140,7 +140,7 @@ export const deleteSensor = async (
       error: error.message,
     })
   }
-}
+} 
 
 export const sensorController = {
   create: createSensor,
