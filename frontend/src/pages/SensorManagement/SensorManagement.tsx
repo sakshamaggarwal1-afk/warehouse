@@ -21,6 +21,7 @@ import {
 import MuiAlert from '@mui/material/Alert'
 
 import { DataGrid, GridColDef } from '@mui/x-data-grid'
+import { socket } from '../../services/socket'
 
 import { sensorService } from '../../services/sensor.service'
 
@@ -85,8 +86,18 @@ const SensorManagement = () => {
   }
 
   useEffect(() => {
+  load()
+}, [])
+
+ useEffect(() => {
+  socket.on('sensor:alert', () => {
     load()
-  }, [])
+  })
+
+  return () => {
+    socket.off('sensor:alert')
+  }
+}, [])
 
   const create = async () => {
     await sensorService.createSensor({

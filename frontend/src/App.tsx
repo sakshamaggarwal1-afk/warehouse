@@ -48,8 +48,10 @@ import SOSDashboard from './pages/SOSManagement/SOSDashboard';
 // import WarehouseSOSMapping from './pages/WarehouseSOSMapping/WarehouseSOSMapping';
 import PostSOSMapping from './pages/PostSOSMapping/PostSOSMapping';
 import PostManagement from './pages/PostManagement/PostManagement';
+import WMSDashboard from './pages/WMSDashboard/WMSDashboard'
 // import SensorManagement from './pages/SensorManagement/SensorManagement';
 //@ts-ignore
+
 const { VITE_APP_BACKEND } = import.meta.env
 
 
@@ -435,6 +437,62 @@ socket.on("sosResolved", (data) => {
   );
 });
 
+socket.connect();
+
+socket.off("sensor:alert");
+
+socket.on("sensor:alert", (data) => {
+  console.log("🌡 SENSOR ALERT:", data);
+
+  data.alerts.forEach((alert: any) => {
+    toast.error(
+  <div
+    style={{
+      display: "flex",
+      flexDirection: "column",
+      gap: "6px",
+      lineHeight: "1.4",
+    }}
+  >
+    <div
+      style={{
+        fontSize: "16px",
+        fontWeight: 700,
+        color: "#d32f2f",
+      }}
+    >
+      {alert.title}
+    </div>
+
+    <div>
+      <strong>Warehouse:</strong>{" "}
+      {alert.warehouse}
+    </div>
+
+    <div>
+      <strong>Current Reading:</strong>{" "}
+      {alert.currentValue}
+    </div>
+
+    <div>
+      <strong>Configured Limit:</strong>{" "}
+      {alert.limit}
+    </div>
+
+    <div>
+      <strong>Status:</strong>{" "}
+      {alert.status}
+    </div>
+  </div>,
+  {
+    autoClose: false,
+    closeOnClick: true,
+    draggable: true,
+  }
+);
+  });
+});
+
 
   return () => {
     socket.off("connect");
@@ -446,6 +504,7 @@ socket.on("sosResolved", (data) => {
     socket.off("vehicle:accident:alert");
     socket.off("newSOSAlert");
 socket.off("sosResolved");
+socket.off("sensor:alert");
     
   };
 }, []);
@@ -507,6 +566,10 @@ socket.off("sosResolved");
 <Route
   path="/posts"
   element={<PostManagement />}
+/>
+<Route
+  path="/wms-dashboard"
+  element={<WMSDashboard />}
 />
               
             

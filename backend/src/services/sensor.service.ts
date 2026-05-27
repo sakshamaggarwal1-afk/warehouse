@@ -1,5 +1,5 @@
 import Sensor, { ISensor } from '../models/sensor.model'
-
+import { emitSensorAlert } from '../socket/sensor.socket'
 export const createSensorService = async (
   payload: Partial<ISensor>
 ) => {
@@ -33,14 +33,99 @@ export const updateSensorService = async (
   id: string,
   payload: Partial<ISensor>
 ) => {
-  return await Sensor.findByIdAndUpdate(
-    id,
-    payload,
-    {
-      new: true,
-      runValidators: true,
-    }
-  )
+  const sensor = await Sensor.findById(id)
+    .populate('warehouseId')
+
+  if (!sensor) {
+    return null
+  }
+
+  Object.assign(sensor, payload)
+
+  await sensor.save()
+
+  const alerts: any[] = []
+
+const warehouseName =
+  (sensor.warehouseId as any)?.warehouseName ||
+  'Warehouse'
+
+/* TEMPERATURE HIGH */
+if (
+  sensor.currentTemperature !== undefined &&
+  sensor.currentTemperature >
+    sensor.temperatureHighThreshold
+) {
+ alerts.push({
+  type: 'TEMPERATURE_HIGH',
+  title: 'HIGH TEMPERATURE ALERT',
+  warehouse: warehouseName,
+  currentValue: `${sensor.currentTemperature}°C`,
+  limit: `Maximum Allowed: ${sensor.temperatureHighThreshold}°C`,
+  status: 'TEMPERATURE IS TOO HIGH',
+})
+}
+
+/* TEMPERATURE LOW */
+if (
+  sensor.currentTemperature !== undefined &&
+  sensor.currentTemperature <
+    sensor.temperatureLowThreshold
+) {
+ alerts.push({
+  type: 'TEMPERATURE_LOW',
+  title: 'LOW TEMPERATURE ALERT',
+  warehouse: warehouseName,
+  currentValue: `${sensor.currentTemperature}°C`,
+  limit: `Minimum Allowed: ${sensor.temperatureLowThreshold}°C`,
+  status: 'TEMPERATURE IS TOO LOW',
+})
+}
+
+/* HUMIDITY HIGH */
+if (
+  sensor.currentHumidity !== undefined &&
+  sensor.currentHumidity >
+    sensor.humidityHighThreshold
+) {
+  alerts.push({
+  type: 'HUMIDITY_HIGH',
+  title: 'HIGH HUMIDITY ALERT',
+  warehouse: warehouseName,
+  currentValue: `${sensor.currentHumidity}%`,
+  limit: `Maximum Allowed: ${sensor.humidityHighThreshold}%`,
+  status: 'HUMIDITY IS TOO HIGH',
+})
+}
+
+/* HUMIDITY LOW */
+if (
+  sensor.currentHumidity !== undefined &&
+  sensor.currentHumidity <
+    sensor.humidityLowThreshold
+) {
+ alerts.push({
+  type: 'HUMIDITY_LOW',
+  title: 'LOW HUMIDITY ALERT',
+  warehouse: warehouseName,
+  currentValue: `${sensor.currentHumidity}%`,
+  limit: `Minimum Allowed: ${sensor.humidityLowThreshold}%`,
+  status: 'HUMIDITY IS TOO LOW',
+})
+}
+
+  // SOCKET EMIT
+   emitSensorAlert({
+    sensorId: sensor._id,
+    warehouseName,
+    alerts,
+    currentTemperature:
+      sensor.currentTemperature,
+    currentHumidity:
+      sensor.currentHumidity,
+  })
+
+  return sensor
 }
 
 export const deleteSensorService = async (id: string) => {
