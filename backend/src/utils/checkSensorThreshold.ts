@@ -5,20 +5,33 @@ import Alert, {
 } from '../models/alert.model'
 
 import { emitSensorAlert } from '../socket/sensor.socket'
-
+import WarehouseSensorMapping
+from '../models/warehouseSensorMapping.model'
 export const checkSensorThreshold =
   async (sensor: any) => {
 
-    const warehouse =
-      sensor.warehouseId
-        ? await Warehouse.findById(
-            sensor.warehouseId
-          )
-        : null
-        console.log(
-  'WAREHOUSE:',
-  warehouse
+   const mapping =
+  await WarehouseSensorMapping.findOne({
+    sensorId: sensor._id,
+    isActive: true,
+  })
+
+  console.log(
+  'MAPPING:',
+  mapping
 )
+
+console.log(
+  'SENSOR ID:',
+  sensor._id
+)
+
+const warehouse =
+  mapping?.warehouseId
+    ? await Warehouse.findById(
+        mapping.warehouseId
+      )
+    : null
 
     console.log(
       'CHECK SENSOR RUNNING'

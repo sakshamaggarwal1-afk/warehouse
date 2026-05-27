@@ -58,16 +58,16 @@ const alertSchema =
         required: true,
       },
       warehouseName: {
-  type: String,
-},
+        type: String,
+        },
 
-deviceId: {
-  type: String,
-},
+        deviceId: {
+        type: String,
+        },
 
-sensorNumber: {
-  type: String,
-},
+        sensorNumber: {
+        type: String,
+        },
 
       currentValue: {
         type: Number,
