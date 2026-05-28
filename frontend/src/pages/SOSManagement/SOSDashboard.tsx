@@ -9,6 +9,7 @@ import {
   Chip,
   Grid,
   Stack,
+  
   Typography,
 } from "@mui/material";
 //@ts-ignore
@@ -75,6 +76,11 @@ setMappings(
   };
 
 loadSOS();
+const interval =
+  setInterval(() => {
+    loadSOS();
+  }, 2000);
+
     socket.on("newSOSAlert", (data) => {
       setAlerts((prev) => [
         {
@@ -112,6 +118,7 @@ loadSOS();
 });
 
     return () => {
+      clearInterval(interval);
       socket.off("newSOSAlert");
       socket.off("sosResolved");
     };
@@ -256,6 +263,46 @@ headerName: "Post",
     );
   },
 },
+
+// {
+//   field: "deviceId",
+//   headerName: "Device ID",
+//   flex: 1,
+
+//   renderCell: ({ row }) => {
+
+//     const postId =
+//       row.postId?._id ||
+//       row.postId;
+
+//     const mapping =
+//       mappings.find(
+//         (x) =>
+//           (
+//             x.postId?._id ||
+//             x.postId
+//           ) === postId
+//       );
+
+//     const foundConfig =
+//       mapping?.sosConfigurations?.find(
+//         (y: any) =>
+//           y.sosType ===
+//           row.sosType
+//       );
+
+//     return (
+//       <Typography>
+//         {
+//           foundConfig?.deviceId ||
+//           row.deviceId ||
+//           "-"
+//         }
+//       </Typography>
+//     );
+//   },
+// }
+
 
     {
       field: "message",

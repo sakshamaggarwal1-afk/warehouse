@@ -102,8 +102,12 @@ const MainContent = styled(Box)(({ theme }) => ({
 
 // Sidebar menu structure
 const SIDEBAR_MENUS = [
-  { label: 'Dashboard', name: 'Dashboard', icon: <DashboardIcon fontSize="small" />, path: '/', },
-   {
+ {
+  label: 'Warehouse Dashboard',
+  name: 'Warehouse Dashboard',
+  icon: <HomeIcon fontSize="small" />,
+  path: '/wms-dashboard',
+},   {
   label: 'Warehouse Management',
   name: 'Warehouse',
   icon: <HomeIcon fontSize="small" />,
@@ -141,6 +145,7 @@ const SIDEBAR_MENUS = [
   icon: <WarningAmberIcon fontSize="small" />,
   path: '/sos-dashboard',
 },
+
 
 
   // { label: 'User', name: 'User', icon: <PersonIcon fontSize="small" />, path: '/user' },
