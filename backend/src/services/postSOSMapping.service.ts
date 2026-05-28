@@ -9,17 +9,22 @@ const saveMapping = async (
       postId: payload.postId,
     });
 
-  if (existing) {
+if (existing) {
 
-    existing.enabledSOS =
-      payload.enabledSOS;
+  if (
+    payload.sosConfigurations
+  ) {
 
-    await existing.save();
-
-    return existing.populate(
-      "postId"
-    );
+    existing.sosConfigurations =
+      payload.sosConfigurations;
   }
+
+  await existing.save();
+
+  return existing.populate(
+    "postId"
+  );
+}
 
   const result =
     await PostSOSMapping.create(

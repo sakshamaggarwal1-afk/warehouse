@@ -30,6 +30,8 @@ const SOSDashboard = () => {
   const [alerts, setAlerts] = useState<any[]>([]);
 
   const [error, setError] = useState("");
+  const [mappings, setMappings] =
+  useState<any[]>([]);
 
   useEffect(() => {
     const loadSOS =
@@ -44,6 +46,18 @@ const SOSDashboard = () => {
 
       const data =
         await res.json();
+
+        const mappingRes =
+  await fetch(
+    `${VITE_APP_BACKEND}/post-sos-mapping`
+  );
+
+const mappingData =
+  await mappingRes.json();
+
+setMappings(
+  mappingData.data || []
+);
 
       setAlerts(
         (data.data || []).map(
@@ -206,10 +220,42 @@ headerName: "Post",
 },
 
     {
-      field: "deviceId",
-      headerName: "Device ID",
-      flex: 1,
-    },
+  field: "deviceId",
+  headerName: "Device ID",
+  flex: 1,
+
+  renderCell: ({ row }) => {
+     console.log("ROW", row);
+
+  console.log("MAPPINGS", mappings);
+
+   const mapping =
+  mappings.find(
+    (x) =>
+      x.postId?.postNumber ===
+      (
+        row.postId?.postNumber ||
+        row.postId
+      )
+  );
+
+    const foundConfig =
+      mapping?.sosConfigurations?.find(
+        (y: any) =>
+          y.sosType ===
+          row.sosType
+      );
+
+    return (
+      <Typography>
+        {
+          foundConfig?.deviceId ||
+          "-"
+        }
+      </Typography>
+    );
+  },
+},
 
     {
       field: "message",

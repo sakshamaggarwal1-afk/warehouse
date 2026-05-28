@@ -21,6 +21,7 @@ import warehouseSensorMappingRoutes from './routes/warehouseSensorMapping.routes
 // import sosRoutes from "./routes/sos.route";
 import sosRoutes from "./routes/sos.route";
 import postRoutes from "./routes/post.route";
+import sensorHistoryRoutes from './routes/sensor-history.routes'
 import cors from "cors";
 import postSOSMappingRoutes
 from "./routes/postSOSMapping.routes";
@@ -58,6 +59,10 @@ app.use("/sims",authMiddleware,simMasterRoutes)
 app.use("/api/sos", vehicleSOSRoutes);
 app.use("/warehouses", warehouseRoutes);
 app.use("/sensors", sensorRoutes);
+app.use(
+  '/sensor-history',
+  sensorHistoryRoutes
+)
 app.use('/warehouse-sensor-mapping',warehouseSensorMappingRoutes)
 app.use("/sos", sosRoutes);
 app.use(

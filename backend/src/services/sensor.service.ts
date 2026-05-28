@@ -1,5 +1,7 @@
 import Sensor, { ISensor } from '../models/sensor.model'
 import { emitSensorAlert } from '../socket/sensor.socket'
+import SensorHistory from '../models/sensor-history.model'
+
 export const createSensorService = async (
   payload: Partial<ISensor>
 ) => {
@@ -43,6 +45,18 @@ export const updateSensorService = async (
   Object.assign(sensor, payload)
 
   await sensor.save()
+  await SensorHistory.create({
+  sensorId: sensor._id,
+
+  warehouseId:
+    (sensor.warehouseId as any)?._id,
+
+  temperature:
+    sensor.currentTemperature,
+
+  humidity:
+    sensor.currentHumidity,
+})
 
   const alerts: any[] = []
 

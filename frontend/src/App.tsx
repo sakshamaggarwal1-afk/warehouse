@@ -49,6 +49,7 @@ import SOSDashboard from './pages/SOSManagement/SOSDashboard';
 import PostSOSMapping from './pages/PostSOSMapping/PostSOSMapping';
 import PostManagement from './pages/PostManagement/PostManagement';
 import WMSDashboard from './pages/WMSDashboard/WMSDashboard'
+import AnalyticsDashboard from './pages/AnalyticsDashboard/AnalyticsDashboard';
 // import SensorManagement from './pages/SensorManagement/SensorManagement';
 //@ts-ignore
 
@@ -570,6 +571,10 @@ socket.off("sensor:alert");
 <Route
   path="/wms-dashboard"
   element={<WMSDashboard />}
+/>
+<Route
+  path="/analytics-dashboard"
+  element={<AnalyticsDashboard />}
 />
               
             

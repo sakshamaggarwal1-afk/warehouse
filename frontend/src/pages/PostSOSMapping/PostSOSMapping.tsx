@@ -7,6 +7,7 @@ import {
   CardContent,
   Checkbox,
   Grid,
+  TextField,
   Stack,
   Typography,
 } from "@mui/material";
@@ -44,6 +45,8 @@ const PostSOSMapping = () => {
 
   const [error, setError] =
     useState("");
+    const [deviceIds, setDeviceIds] =
+  useState<any>({});
 
   const loadPosts =
   async () => {
@@ -95,11 +98,27 @@ const PostSOSMapping = () => {
               ...post,
 
               enabledSOS:
-                found?.enabledSOS ||
-                [],
+  found?.sosConfigurations?.map(
+    (x: any) => x.sosType
+  ) || [],
+  deviceIds:
+  found?.sosConfigurations?.reduce(
+    (
+      acc: any,
+      curr: any
+    ) => {
+      acc[curr.sosType] =
+        curr.deviceId;
+
+      return acc;
+    },
+    {}
+  ) || {},
             };
+            
           }
         );
+        
 
       setPosts(merged);
 
@@ -160,12 +179,17 @@ useEffect(() => {
               "application/json",
           },
 
-          body: JSON.stringify({
-            postId:
-              selectedPost.id,
+         body: JSON.stringify({
+  postId: selectedPost.id,
 
-            enabledSOS,
-          }),
+  sosConfigurations:
+    enabledSOS.map((type) => ({
+      sosType: type,
+
+      deviceId:
+        deviceIds[type],
+    })),
+}),
         }
       );
 
@@ -187,6 +211,9 @@ useEffect(() => {
       alert(
         "SOS Mapping Updated"
       );
+      setEnabledSOS([]);
+
+      setDeviceIds({});
 
     } catch (err) {
 
@@ -337,11 +364,11 @@ useEffect(() => {
                                 "translateY(-4px)",
                             },
                         }}
-                        onClick={() =>
-                          toggleSOS(
-                            type
-                          )
-                        }
+                        // onClick={() =>
+                        //   toggleSOS(
+                        //     type
+                        //   )
+                        // }
                       >
                         <CardContent>
                           <Stack
@@ -356,10 +383,30 @@ useEffect(() => {
                             </Typography>
 
                             <Checkbox
-                              checked={enabledSOS.includes(
-                                type
-                              )}
-                            />
+  checked={enabledSOS.includes(
+    type
+  )}
+  onChange={() =>
+    toggleSOS(type)
+  }
+/>
+                            <TextField
+  fullWidth
+  size="small"
+  label="Device ID"
+  placeholder="e.g. SOS_BTN_01"
+  value={deviceIds[type] || ""}
+  onChange={(e) =>
+    setDeviceIds({
+      ...deviceIds,
+      [type]: e.target.value,
+    })
+  }
+  // disabled={
+  //   !enabledSOS.includes(type)
+  // }
+  sx={{ mt: 1 }}
+/>
                           </Stack>
                         </CardContent>
                       </Card>

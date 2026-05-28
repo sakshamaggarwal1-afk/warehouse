@@ -9,19 +9,26 @@ const postSOSMappingSchema =
         required: true,
       },
 
-      enabledSOS: [
-        {
-          type: String,
+      sosConfigurations: [
+  {
+    sosType: {
+      type: String,
 
-          enum: [
-            "FIRE",
-            "MEDICAL",
-            "PANIC",
-            "TERROR_ATTACK",
-            "EMERGENCY",
-          ],
-        },
+      enum: [
+        "FIRE",
+        "MEDICAL",
+        "PANIC",
+        "TERROR_ATTACK",
+        "EMERGENCY",
       ],
+    },
+
+    deviceId: {
+      type: String,
+      required: false,
+    },
+  },
+],
     },
     {
       timestamps: true,
