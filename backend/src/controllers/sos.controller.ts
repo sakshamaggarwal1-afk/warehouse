@@ -12,23 +12,44 @@ export const triggerSOS = async (
   res: Response
 ) => {
   try {
-    const result =
+
+    const result: any =
       await SOSService.createSOS(
         req.body
       );
 
-    emitSOSAlert(result);
+    const populatedResult =
+      await result.populate("postId");
+
+    const postData: any =
+      populatedResult.postId;
+
+    emitSOSAlert({
+      ...populatedResult.toObject(),
+
+      postNumber:
+        postData?.postNumber,
+
+      postName:
+        postData?.postName,
+    });
 
     res.status(201).json({
       success: true,
+
       message:
         "SOS Triggered Successfully",
-      data: result,
+
+      data: populatedResult,
     });
+
   } catch (error: any) {
+
     res.status(500).json({
       success: false,
-      message: error.message,
+
+      message:
+        error.message,
     });
   }
 };

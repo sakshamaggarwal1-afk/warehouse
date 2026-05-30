@@ -421,7 +421,7 @@ socket.on("newSOSAlert", (data) => {
   console.log("🚨 SOS ALERT:", data);
 
   toast.error(
-    `🚨 ${data.sosType} ALERT`,
+    `🚨 ${data.sosType} ALERT - ${data.postNumber} (${data.postName})`,
     {
       autoClose: false,
       closeOnClick: false,
