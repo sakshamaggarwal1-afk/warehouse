@@ -8,6 +8,7 @@ export const createSensorService = async (
   const sensor = new Sensor(payload)
 
   return await sensor.save()
+  
 }
 
 // export const getAllSensorsService = async () => {
@@ -45,6 +46,7 @@ export const updateSensorService = async (
   Object.assign(sensor, payload)
 
   await sensor.save()
+  await sensor.populate('warehouseId')
   await SensorHistory.create({
   sensorId: sensor._id,
 
@@ -60,9 +62,16 @@ export const updateSensorService = async (
 
   const alerts: any[] = []
 
+const warehouseData = sensor.warehouseId as any
+
 const warehouseName =
-  (sensor.warehouseId as any)?.warehouseName ||
-  'Warehouse'
+  warehouseData?.warehouseName || 'Unknown Warehouse'
+
+const warehouseNumber =
+  warehouseData?.warehouseNumber || 'N/A'
+
+const warehouseDisplay =
+  `${warehouseName} (${warehouseNumber})`
 
 /* TEMPERATURE HIGH */
 if (
@@ -73,7 +82,7 @@ if (
  alerts.push({
   type: 'TEMPERATURE_HIGH',
   title: 'HIGH TEMPERATURE ALERT',
-  warehouse: warehouseName,
+  warehouse: warehouseDisplay,
   currentValue: `${sensor.currentTemperature}°C`,
   limit: `Maximum Allowed: ${sensor.temperatureHighThreshold}°C`,
   status: 'TEMPERATURE IS TOO HIGH',
@@ -89,7 +98,7 @@ if (
  alerts.push({
   type: 'TEMPERATURE_LOW',
   title: 'LOW TEMPERATURE ALERT',
-  warehouse: warehouseName,
+  warehouse: warehouseDisplay,
   currentValue: `${sensor.currentTemperature}°C`,
   limit: `Minimum Allowed: ${sensor.temperatureLowThreshold}°C`,
   status: 'TEMPERATURE IS TOO LOW',
@@ -105,7 +114,7 @@ if (
   alerts.push({
   type: 'HUMIDITY_HIGH',
   title: 'HIGH HUMIDITY ALERT',
-  warehouse: warehouseName,
+  warehouse: warehouseDisplay,
   currentValue: `${sensor.currentHumidity}%`,
   limit: `Maximum Allowed: ${sensor.humidityHighThreshold}%`,
   status: 'HUMIDITY IS TOO HIGH',
@@ -121,7 +130,7 @@ if (
  alerts.push({
   type: 'HUMIDITY_LOW',
   title: 'LOW HUMIDITY ALERT',
-  warehouse: warehouseName,
+  warehouse: warehouseDisplay,
   currentValue: `${sensor.currentHumidity}%`,
   limit: `Minimum Allowed: ${sensor.humidityLowThreshold}%`,
   status: 'HUMIDITY IS TOO LOW',
@@ -131,7 +140,7 @@ if (
   // SOCKET EMIT
    emitSensorAlert({
     sensorId: sensor._id,
-    warehouseName,
+    warehouseName: warehouseDisplay,
     alerts,
     currentTemperature:
       sensor.currentTemperature,
