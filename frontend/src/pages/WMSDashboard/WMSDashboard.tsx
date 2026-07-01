@@ -238,7 +238,7 @@ useEffect(() => {
               color: '#ffffff',
             }}
           >
-            WMS Operational Dashboard
+            WMS Operational Dashboard 
           </Typography>
 
           <Typography
@@ -665,7 +665,6 @@ useEffect(() => {
                         >
                           CONFIGURED RANGE
                         </Typography>
-
                         <Typography
                           sx={{
                             color: '#fff',

@@ -418,6 +418,8 @@ socket.on("vehicle:accident:alert", (data) => {
 })
 
 socket.on("newSOSAlert", (data) => {
+  activeSOSNotifications++;
+  playSOSSound(data.sosType);
   console.log("🚨 SOS ALERT:", data);
 
   toast.error(
@@ -426,6 +428,22 @@ socket.on("newSOSAlert", (data) => {
       autoClose: false,
       closeOnClick: false,
       draggable: false,
+
+      onClose: () => {
+
+  activeSOSNotifications--;
+
+  if (activeSOSNotifications <= 0) {
+
+    activeSOSNotifications = 0;
+
+    if (sosAudio) {
+      sosAudio.pause();
+      sosAudio.currentTime = 0;
+      sosAudio = null;
+    }
+  }
+},
     }
   );
 });
@@ -440,12 +458,83 @@ socket.on("sosResolved", (data) => {
 
 socket.connect();
 
+let sosAudio: HTMLAudioElement | null = null;
+let activeSOSNotifications = 0;
+const playSOSSound = (sosType: string) => {
+  let sound = "/notification.mp3";
+
+  switch (sosType.toUpperCase()) {
+    case "MEDICAL":
+      sound = "/medical.mp3";
+      break;
+
+    case "FIRE":
+      sound = "/fire.mp3";
+      break;
+
+    case "EMERGENCY":
+      sound = "/emergency.mp3";
+      break;
+
+    case "TERROR_ATTACK":
+      sound = "/terror-attack.mp3";
+      break;
+
+    case "PANIC":
+      sound = "/panic.mp3";
+      break;
+  }
+
+ if (sosAudio) {
+  sosAudio.pause();
+  sosAudio.currentTime = 0;
+}
+
+sosAudio = new Audio(sound);
+sosAudio.loop = true;
+sosAudio.play().catch(() => {});
+};
+
+let sensorAudio: HTMLAudioElement | null = null;
+let activeSensorNotifications = 0;
+const playSensorSound = (type: string) => {
+  let sound = "/notification.mp3";
+
+  switch (type) {
+    case "TEMPERATURE_HIGH":
+      sound = "/temperature-high.mp3";
+      break;
+
+    case "TEMPERATURE_LOW":
+      sound = "/temperature-low.mp3";
+      break;
+
+    case "HUMIDITY_HIGH":
+      sound = "/humidity-high.mp3";
+      break;
+
+    case "HUMIDITY_LOW":
+      sound = "/humidity-low.mp3";
+      break;
+  }
+
+  if (sensorAudio) {
+    sensorAudio.pause();
+    sensorAudio.currentTime = 0;
+  }
+
+  sensorAudio = new Audio(sound);
+  sensorAudio.loop = true;
+  sensorAudio.play().catch(() => {});
+};
 socket.off("sensor:alert");
 
 socket.on("sensor:alert", (data) => {
   console.log("🌡 SENSOR ALERT:", data);
 
   data.alerts.forEach((alert: any) => {
+    activeSensorNotifications++;
+    playSensorSound(alert.type);
     toast.error(
   <div
     style={{
@@ -486,10 +575,26 @@ socket.on("sensor:alert", (data) => {
     </div>
   </div>,
   {
-    autoClose: false,
-    closeOnClick: true,
-    draggable: true,
+  autoClose: false,
+  closeOnClick: true,
+  draggable: true,
+
+  onClose: () => {
+
+  activeSensorNotifications--;
+
+  if (activeSensorNotifications <= 0) {
+
+    activeSensorNotifications = 0;
+
+    if (sensorAudio) {
+      sensorAudio.pause();
+      sensorAudio.currentTime = 0;
+      sensorAudio = null;
+    }
   }
+},
+}
 );
   });
 });
@@ -516,7 +621,7 @@ socket.off("sensor:alert");
         {/* <LoaderBackdrop /> */}
         {/* <Message /> */}
        <ToastContainer
-          position="top-center"
+          position="top-right"
           autoClose={10000} 
           closeOnClick
           draggable
@@ -538,7 +643,7 @@ socket.off("sensor:alert");
   path="/sensor-management"
   element={<SensorManagement />}
 />
-               <Route index element={<TrackingScreen />}></Route>
+               <Route index  element={<WMSDashboard />}></Route>
                <Route path="tracking" element={<TrackingScreen />} />
                <Route path="user" element={<UserManagementApi />} />
                <Route path="bases" element={<BaseManagement />} />

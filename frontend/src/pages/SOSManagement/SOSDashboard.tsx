@@ -19,7 +19,7 @@ import MuiAlert from "@mui/material/Alert";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import LocalFireDepartmentIcon from "@mui/icons-material/LocalFireDepartment";
 import HealthAndSafetyIcon from "@mui/icons-material/HealthAndSafety";
-import SecurityIcon from "@mui/icons-material/Security";
+// import SecurityIcon from "@mui/icons-material/Security";
 // import EmergencyIcon from "@mui/icons-material/Emergency";
 import GppMaybeIcon from "@mui/icons-material/GppMaybe";
 
@@ -139,11 +139,11 @@ const medicalCount = alerts.filter(
     x.status !== "RESOLVED"
 ).length;
 
-const panicCount = alerts.filter(
-  (x) =>
-    x.sosType === "PANIC" &&
-    x.status !== "RESOLVED"
-).length;
+// const panicCount = alerts.filter(
+//   (x) =>
+//     x.sosType === "PANIC" &&
+//     x.status !== "RESOLVED"
+// ).length;
 
 const terrorCount = alerts.filter(
   (x) =>
@@ -188,11 +188,11 @@ const emergencyCount = alerts.filter(
           );
         }
 
-        if (type === "PANIC") {
-          icon = (
-            <SecurityIcon color="warning" />
-          );
-        }
+        // if (type === "PANIC") {
+        //   icon = (
+        //     <SecurityIcon color="warning" />
+        //   );
+        // }
 
         return (
           <Stack
@@ -538,14 +538,14 @@ headerName: "Post",
     count: medicalCount,
   },
 
-  {
-    label: "PANIC",
-    icon: (
-      <SecurityIcon />
-    ),
-    color: "#faad14",
-    count: panicCount,
-  },
+  // {
+  //   label: "PANIC",
+  //   icon: (
+  //     <SecurityIcon />
+  //   ),
+  //   color: "#faad14",
+  //   count: panicCount,
+  // },
 
   {
     label: "TERROR ATTACK",

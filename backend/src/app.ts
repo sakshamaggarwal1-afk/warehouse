@@ -44,16 +44,16 @@ app.use(loggingMiddleware);
 
 
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
-app.use("/", swaggerRoutes);
+// app.use("/", swaggerRoutes);
 app.use("/auth", authRoutes);
 
-app.use("/bases", authMiddleware, baseRoutes);
+// app.use("/bases", authMiddleware, baseRoutes);
 app.use("/users", authMiddleware, userRoutes);
-app.use("/vehicles", authMiddleware, vehicleRoutes);
-app.use("/vehicle-locations", authMiddleware, vehicleLocationRoutes);
+// app.use("/vehicles", authMiddleware, vehicleRoutes);
+// app.use("/vehicle-locations", authMiddleware, vehicleLocationRoutes);
 app.use("/devices", authMiddleware, deviceRoutes);
-app.use("/geofences", authMiddleware, geofenceRoutes);
-app.use("/locations", authMiddleware, locationRoutes);
+// app.use("/geofences", authMiddleware, geofenceRoutes);
+// app.use("/locations", authMiddleware, locationRoutes);
 app.use("/notifications", authMiddleware, notificationRoutes);
 app.use("/sims",authMiddleware,simMasterRoutes)
 app.use("/api/sos", vehicleSOSRoutes);
