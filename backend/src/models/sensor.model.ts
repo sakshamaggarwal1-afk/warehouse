@@ -1,52 +1,52 @@
-import mongoose, { Schema, Document } from 'mongoose'
+import mongoose, { Schema, Document } from "mongoose";
 
 export enum SensorStatus {
-  ACTIVE = 'ACTIVE',
-  INACTIVE = 'INACTIVE',
-  MAINTENANCE = 'MAINTENANCE',
-  FAULTY = 'FAULTY',
+  ACTIVE = "ACTIVE",
+  INACTIVE = "INACTIVE",
+  MAINTENANCE = "MAINTENANCE",
+  FAULTY = "FAULTY",
 }
 
 export interface ISensor extends Document {
-  sensorName: string
+  sensorName: string;
 
-  sensorNumber: string
+  sensorNumber: string;
 
-  imeiNumber: string
+  imeiNumber: string;
 
-  warehouseId: mongoose.Types.ObjectId
+  warehouseId: mongoose.Types.ObjectId;
 
-  temperatureHighThreshold: number
-  temperatureLowThreshold: number
+  temperatureHighThreshold: number;
+  temperatureLowThreshold: number;
 
-  humidityHighThreshold: number
-  humidityLowThreshold: number
+  humidityHighThreshold: number;
+  humidityLowThreshold: number;
 
-  currentTemperature?: number
+  currentTemperature?: number;
 
-  currentHumidity?: number
+  currentHumidity?: number;
 
-  status: SensorStatus
+  status: SensorStatus;
 
-  isOnline: boolean
+  isOnline: boolean;
 
-  remarks?: string
-  isLinked: boolean
+  remarks?: string;
+  isLinked: boolean;
 
-  createdBy: string
-  modifiedBy?: string
+  createdBy: string;
+  modifiedBy?: string;
+  lastDataReceivedAt?: Date;
+  createdLocalDateTime: Date;
+  modifiedLocalDateTime?: Date;
 
-  createdLocalDateTime: Date
-  modifiedLocalDateTime?: Date
+  createdUtcDateTime: Date;
+  modifiedUtcDateTime?: Date;
 
-  createdUtcDateTime: Date
-  modifiedUtcDateTime?: Date
+  createdTimezone: string;
+  modifiedTimezone?: string;
 
-  createdTimezone: string
-  modifiedTimezone?: string
-
-  createdOffset: string
-  modifiedOffset?: string
+  createdOffset: string;
+  modifiedOffset?: string;
 }
 
 const sensorSchema = new Schema<ISensor>(
@@ -72,21 +72,23 @@ const sensorSchema = new Schema<ISensor>(
       trim: true,
     },
 
-   warehouseId: {
-  type: Schema.Types.ObjectId,
-  ref: 'Warehouse',
-  default: null,
-},
+    warehouseId: {
+      type: Schema.Types.ObjectId,
+      ref: "Warehouse",
+      default: null,
+    },
     isLinked: {
-        type: Boolean,
-        default: false,
-        },
+      type: Boolean,
+      default: false,
+    },
 
     temperatureHighThreshold: {
       type: Number,
       required: true,
     },
-
+    lastDataReceivedAt: {
+      type: Date,
+    },
     temperatureLowThreshold: {
       type: Number,
       required: true,
@@ -178,12 +180,9 @@ const sensorSchema = new Schema<ISensor>(
   },
   {
     timestamps: true,
-  }
-)
+  },
+);
 
-const Sensor = mongoose.model<ISensor>(
-  'Sensor',
-  sensorSchema
-)
+const Sensor = mongoose.model<ISensor>("Sensor", sensorSchema);
 
-export default Sensor
+export default Sensor;

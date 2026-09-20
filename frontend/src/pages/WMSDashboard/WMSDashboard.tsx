@@ -1,6 +1,4 @@
-
-
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react";
 
 import {
   Box,
@@ -10,131 +8,114 @@ import {
   Stack,
   Typography,
   LinearProgress,
-} from '@mui/material'
+} from "@mui/material";
 
-import WarehouseIcon from '@mui/icons-material/Warehouse'
-import DeviceThermostatIcon from '@mui/icons-material/DeviceThermostat'
-import WaterDropIcon from '@mui/icons-material/WaterDrop'
-import SensorsIcon from '@mui/icons-material/Sensors'
-import WarningAmberIcon from '@mui/icons-material/WarningAmber'
-import WifiTetheringIcon from '@mui/icons-material/WifiTethering'
-import AccessTimeIcon from '@mui/icons-material/AccessTime'
+import WarehouseIcon from "@mui/icons-material/Warehouse";
+import DeviceThermostatIcon from "@mui/icons-material/DeviceThermostat";
+import WaterDropIcon from "@mui/icons-material/WaterDrop";
+import SensorsIcon from "@mui/icons-material/Sensors";
+import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import WifiTetheringIcon from "@mui/icons-material/WifiTethering";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
 
+import { socket } from "../../services/socket";
 
-
-import { socket } from '../../services/socket'
-
-import { warehouseService } from '../../services/warehouse.service'
-import { sensorService } from '../../services/sensor.service'
+import { warehouseService } from "../../services/warehouse.service";
+import { sensorService } from "../../services/sensor.service";
 
 const WMSDashboard = () => {
-  const [warehouses, setWarehouses] = useState<any[]>([])
-  const [currentTime, setCurrentTime] =
-  useState(new Date())
+  const [warehouses, setWarehouses] = useState<any[]>([]);
+  const [currentTime, setCurrentTime] = useState(new Date());
 
-  const [sensors, setSensors] = useState<any[]>([])
+  const [sensors, setSensors] = useState<any[]>([]);
 
   const loadData = async () => {
     try {
-      const warehouseRes =
-        await warehouseService.getWarehouses()
+      const warehouseRes = await warehouseService.getWarehouses();
 
-      const sensorRes =
-        await sensorService.getSensors()
+      const sensorRes = await sensorService.getSensors();
 
-      setWarehouses(warehouseRes.data || [])
+      setWarehouses(warehouseRes.data || []);
 
-      setSensors(sensorRes.data || [])
+      setSensors(sensorRes.data || []);
     } catch (err) {
-     console.error(err)
+      console.error(err);
     }
-  }
+  };
 
-//   useEffect(() => {
-//     loadData()
-//   }, [])
-//   useEffect(() => {
-//   const interval = setInterval(() => {
-//     setCurrentTime(new Date())
-//   }, 1000)
+  //   useEffect(() => {
+  //     loadData()
+  //   }, [])
+  //   useEffect(() => {
+  //   const interval = setInterval(() => {
+  //     setCurrentTime(new Date())
+  //   }, 1000)
 
-//   return () => clearInterval(interval)
-// }, [])
-// useEffect(() => {
+  //   return () => clearInterval(interval)
+  // }, [])
+  // useEffect(() => {
 
-//   loadData();
+  //   loadData();
 
-//   const interval =
-//     setInterval(() => {
-//       loadData();
-//     }, 3000);
+  //   const interval =
+  //     setInterval(() => {
+  //       loadData();
+  //     }, 3000);
 
-//   socket.on(
-//     'sensor:alert',
-//     () => {
-//       loadData();
-//     }
-//   );
+  //   socket.on(
+  //     'sensor:alert',
+  //     () => {
+  //       loadData();
+  //     }
+  //   );
 
-//   socket.on(
-//     'sensor:update',
-//     () => {
-//       loadData();
-//     }
-//   );
+  //   socket.on(
+  //     'sensor:update',
+  //     () => {
+  //       loadData();
+  //     }
+  //   );
 
-//   return () => {
+  //   return () => {
 
-//     clearInterval(interval);
+  //     clearInterval(interval);
 
-//     socket.off('sensor:alert');
+  //     socket.off('sensor:alert');
 
-//     socket.off('sensor:update');
-//   };
+  //     socket.off('sensor:update');
+  //   };
 
-// }, []);
+  // }, []);
 
-useEffect(() => {
+  useEffect(() => {
+    loadData();
 
-  loadData();
-
-  const dataInterval =
-    setInterval(() => {
+    const dataInterval = setInterval(() => {
       loadData();
     }, 3000);
 
-  const clockInterval =
-    setInterval(() => {
+    const clockInterval = setInterval(() => {
       setCurrentTime(new Date());
     }, 1000);
 
-  socket.on(
-    'sensor:alert',
-    () => {
+    socket.on("sensor:alert", () => {
       loadData();
-    }
-  );
+    });
 
-  socket.on(
-    'sensor:update',
-    () => {
+    socket.on("sensor:update", () => {
       loadData();
-    }
-  );
+    });
 
-  return () => {
+    return () => {
+      clearInterval(dataInterval);
 
-    clearInterval(dataInterval);
+      clearInterval(clockInterval);
 
-    clearInterval(clockInterval);
+      socket.off("sensor:alert");
 
-    socket.off('sensor:alert');
-
-    socket.off('sensor:update');
-  };
-
-}, []);
-
+      socket.off("sensor:update");
+    };
+  }, []);
 
   // useEffect(() => {
   //   socket.on('sensor:alert', () => {
@@ -146,104 +127,89 @@ useEffect(() => {
   //   }
   // }, [])
 
-  const getWarehouseSensor = (
-    warehouseId: string
-  ) => {
-    return sensors.find(
-      (sensor) =>
-        sensor.warehouseId?._id === warehouseId
-    )
-  }
+  const getWarehouseSensor = (warehouseId: string) => {
+    return sensors.find((sensor) => sensor.warehouseId?._id === warehouseId);
+  };
 
   const getStatus = (sensor: any) => {
-    if (!sensor) return 'OFFLINE'
+    if (!sensor) return "OFFLINE";
 
     if (
-      sensor.currentTemperature >
-        sensor.temperatureHighThreshold ||
-      sensor.currentHumidity >
-        sensor.humidityHighThreshold
+      sensor.currentTemperature > sensor.temperatureHighThreshold ||
+      sensor.currentHumidity > sensor.humidityHighThreshold
     ) {
-      return 'CRITICAL'
+      return "CRITICAL";
     }
 
     if (
-      sensor.currentTemperature <
-        sensor.temperatureLowThreshold ||
-      sensor.currentHumidity <
-        sensor.humidityLowThreshold
+      sensor.currentTemperature < sensor.temperatureLowThreshold ||
+      sensor.currentHumidity < sensor.humidityLowThreshold
     ) {
-      return 'WARNING'
+      return "WARNING";
     }
 
-    return 'SAFE'
-  }
+    return "SAFE";
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'CRITICAL':
-        return '#ff4d4f'
+      case "CRITICAL":
+        return "#ff4d4f";
 
-      case 'WARNING':
-        return '#f59e0b'
+      case "WARNING":
+        return "#f59e0b";
 
-      case 'SAFE':
-        return '#22c55e'
+      case "SAFE":
+        return "#22c55e";
 
       default:
-        return '#94a3b8'
+        return "#94a3b8";
     }
-  }
+  };
 
-  const totalWarehouses = warehouses.length
+  const totalWarehouses = warehouses.length;
 
-  const totalSensors = sensors.length
+  const totalSensors = sensors.length;
 
-  const onlineSensors = sensors.filter(
-    (x) => x.isOnline
-  ).length
+  const onlineSensors = sensors.filter((x) => x.isOnline).length;
 
-  const totalAlerts = sensors.filter((sensor) => {
-    return (
-      sensor.currentTemperature >
-        sensor.temperatureHighThreshold ||
-      sensor.currentTemperature <
-        sensor.temperatureLowThreshold ||
-      sensor.currentHumidity >
-        sensor.humidityHighThreshold ||
-      sensor.currentHumidity <
-        sensor.humidityLowThreshold
-    )
-  }).length
+  // const totalAlerts = sensors.filter((sensor) => {
+  //   return (
+  //     sensor.currentTemperature > sensor.temperatureHighThreshold ||
+  //     sensor.currentTemperature < sensor.temperatureLowThreshold ||
+  //     sensor.currentHumidity > sensor.humidityHighThreshold ||
+  //     sensor.currentHumidity < sensor.humidityLowThreshold
+  //   );
+  // }).length;
 
   return (
     <Box
       sx={{
         p: 3,
-        minHeight: '100vh',
+        minHeight: "100vh",
       }}
     >
       {/* HEADER */}
       <Stack
-        direction='row'
-        justifyContent='space-between'
-        alignItems='center'
+        direction="row"
+        justifyContent="space-between"
+        alignItems="center"
         mb={4}
       >
         <Box>
           <Typography
-            variant='h4'
-            fontWeight='bold'
+            variant="h4"
+            fontWeight="bold"
             sx={{
-              color: '#ffffff',
+              color: "#ffffff",
             }}
           >
-            WMS Operational Dashboard 
+            WMS Operational Dashboard
           </Typography>
 
           <Typography
             sx={{
-              color: '#8fbf7f',
+              color: "#8fbf7f",
               mt: 0.5,
             }}
           >
@@ -251,91 +217,95 @@ useEffect(() => {
           </Typography>
         </Box>
 
-        <Chip
+        {/* <Chip
           icon={
             <WifiTetheringIcon
               sx={{
-                color: '#22c55e !important',
+                color: "#22c55e !important",
               }}
             />
           }
-          label='LIVE'
+          label="LIVE"
           sx={{
-            bgcolor: 'rgba(34,197,94,0.15)',
-            color: '#22c55e',
-            fontWeight: 'bold',
+            bgcolor: "rgba(34,197,94,0.15)",
+            color: "#22c55e",
+            fontWeight: "bold",
             px: 1.2,
-            border:
-              '1px solid rgba(34,197,94,0.3)',
+            border: "1px solid rgba(34,197,94,0.3)",
           }}
-        />
+        /> */}
       </Stack>
 
       {/* TOP STATS */}
-      <Grid container spacing={3} mb={4}>
+      <Grid
+        container
+        spacing={3}
+        mb={4}
+        sx={{
+          width: "100%",
+          maxWidth: "none",
+        }}
+      >
         {[
           {
-            title: 'Warehouses',
+            title: "Warehouses",
             value: totalWarehouses,
             icon: <WarehouseIcon />,
-            color: '#22c55e',
+            color: "#22c55e",
           },
 
           {
-            title: 'Sensors',
+            title: "Sensors",
             value: totalSensors,
             icon: <SensorsIcon />,
-            color: '#8b5cf6',
+            color: "#8b5cf6",
           },
 
           {
-            title: 'Online Sensors',
+            title: "Online Sensors",
             value: onlineSensors,
             icon: <WifiTetheringIcon />,
-            color: '#06b6d4',
+            color: "#06b6d4",
           },
 
-          {
-            title: 'Active Alerts',
-            value: totalAlerts,
-            icon: <WarningAmberIcon />,
-            color: '#f59e0b',
-          },
+          // {
+          //   title: "Active Alerts",
+          //   value: totalAlerts,
+          //   icon: <WarningAmberIcon />,
+          //   color: "#f59e0b",
+          // },
         ].map((item, i) => (
-          <Grid item xs={12} md={6} lg={3} key={i}>
+          <Grid item xs={12} md={6} lg={4} key={i}>
             <Card
               sx={{
                 p: 2.5,
-                borderRadius: '24px',
-                border:
-                  '1px solid rgba(120,180,90,0.15)',
+                borderRadius: "24px",
+                border: "1px solid rgba(120,180,90,0.15)",
 
                 background:
-                  'linear-gradient(135deg, rgba(24,36,18,0.96), rgba(18,22,14,0.94))',
+                  "linear-gradient(135deg, rgba(24,36,18,0.96), rgba(18,22,14,0.94))",
 
-                backdropFilter: 'blur(16px)',
+                backdropFilter: "blur(16px)",
 
-                boxShadow:
-                  '0 10px 30px rgba(0,0,0,0.35)',
+                boxShadow: "0 10px 30px rgba(0,0,0,0.35)",
 
-                transition: '0.3s',
+                transition: "0.3s",
 
-                '&:hover': {
-                  transform: 'translateY(-5px)',
-                  border:
-                    '1px solid rgba(120,180,90,0.35)',
+                "&:hover": {
+                  transform: "translateY(-5px)",
+                  border: "1px solid rgba(120,180,90,0.35)",
                 },
               }}
             >
               <Stack
-                direction='row'
-                justifyContent='space-between'
-                alignItems='center'
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
               >
                 <Box>
                   <Typography
                     sx={{
-                      color: '#a1a1aa',
+                      color: "#a1a1aa",
                       fontSize: 14,
                     }}
                   >
@@ -343,10 +313,10 @@ useEffect(() => {
                   </Typography>
 
                   <Typography
-                    variant='h3'
-                    fontWeight='bold'
+                    variant="h3"
+                    fontWeight="bold"
                     sx={{
-                      color: '#fff',
+                      color: "#fff",
                     }}
                   >
                     {item.value}
@@ -357,10 +327,10 @@ useEffect(() => {
                   sx={{
                     width: 68,
                     height: 68,
-                    borderRadius: '22px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    borderRadius: "22px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
 
                     bgcolor: `${item.color}20`,
                     color: item.color,
@@ -379,46 +349,34 @@ useEffect(() => {
       {/* WAREHOUSE CARDS */}
       <Grid container spacing={3}>
         {warehouses.map((warehouse) => {
-          const sensor = getWarehouseSensor(
-            warehouse._id
-          )
+          const sensor = getWarehouseSensor(warehouse._id);
 
-          const status = getStatus(sensor)
+          const status = getStatus(sensor);
 
-          const statusColor =
-            getStatusColor(status)
+          const statusColor = getStatusColor(status);
 
           return (
-            <Grid
-              item
-              xs={12}
-              md={6}
-              lg={4}
-              key={warehouse._id}
-            >
+            <Grid item xs={12} md={6} lg={4} key={warehouse._id}>
               <Card
                 sx={{
-                  height: '100%',
-                  borderRadius: '28px',
-                  overflow: 'hidden',
+                  height: "100%",
+                  borderRadius: "28px",
+                  overflow: "hidden",
 
                   background:
-                    'linear-gradient(145deg, rgba(18,28,16,0.98), rgba(12,18,10,0.95))',
+                    "linear-gradient(145deg, rgba(18,28,16,0.98), rgba(12,18,10,0.95))",
 
-                  border:
-                    '1px solid rgba(120,180,90,0.12)',
+                  border: "1px solid rgba(120,180,90,0.12)",
 
-                  boxShadow:
-                    '0 15px 45px rgba(0,0,0,0.4)',
+                  boxShadow: "0 15px 45px rgba(0,0,0,0.4)",
 
-                  backdropFilter: 'blur(18px)',
+                  backdropFilter: "blur(18px)",
 
-                  transition: '0.35s',
+                  transition: "0.35s",
 
-                  '&:hover': {
-                    transform: 'translateY(-6px)',
-                    border:
-                      '1px solid rgba(120,180,90,0.28)',
+                  "&:hover": {
+                    transform: "translateY(-6px)",
+                    border: "1px solid rgba(120,180,90,0.28)",
                   },
                 }}
               >
@@ -426,21 +384,20 @@ useEffect(() => {
                 <Box
                   sx={{
                     p: 3,
-                    borderBottom:
-                      '1px solid rgba(255,255,255,0.05)',
+                    borderBottom: "1px solid rgba(255,255,255,0.05)",
                   }}
                 >
                   <Stack
-                    direction='row'
-                    justifyContent='space-between'
-                    alignItems='flex-start'
+                    direction="row"
+                    justifyContent="space-between"
+                    alignItems="flex-start"
                   >
                     <Box>
                       <Typography
-                        variant='h5'
-                        fontWeight='bold'
+                        variant="h5"
+                        fontWeight="bold"
                         sx={{
-                          color: '#ffffff',
+                          color: "#ffffff",
                         }}
                       >
                         {warehouse.warehouseName}
@@ -448,7 +405,7 @@ useEffect(() => {
 
                       <Typography
                         sx={{
-                          color: '#7ee787',
+                          color: "#7ee787",
                           mt: 1,
                           fontSize: 22,
                         }}
@@ -462,9 +419,8 @@ useEffect(() => {
                       sx={{
                         bgcolor: `${statusColor}20`,
                         color: statusColor,
-                        fontWeight: 'bold',
-                        border:
-                          `1px solid ${statusColor}30`,
+                        fontWeight: "bold",
+                        border: `1px solid ${statusColor}30`,
                       }}
                     />
                   </Stack>
@@ -477,24 +433,24 @@ useEffect(() => {
                       {/* TEMP */}
                       <Box>
                         <Stack
-                          direction='row'
-                          justifyContent='space-between'
+                          direction="row"
+                          justifyContent="space-between"
                           mb={1}
                         >
                           <Stack
-                            direction='row'
+                            direction="row"
                             spacing={1}
-                            alignItems='center'
+                            alignItems="center"
                           >
                             <DeviceThermostatIcon
                               sx={{
-                                color: '#eab308',
+                                color: "#eab308",
                               }}
                             />
 
                             <Typography
                               sx={{
-                                color: '#e5e7eb',
+                                color: "#e5e7eb",
                               }}
                             >
                               Temperature
@@ -502,37 +458,29 @@ useEffect(() => {
                           </Stack>
 
                           <Typography
-                            fontWeight='bold'
+                            fontWeight="bold"
                             sx={{
-                              color: '#fff',
+                              color: "#fff",
                               fontSize: 30,
                             }}
                           >
-                            {
-                              sensor.currentTemperature
-                            }
+                            {sensor.currentTemperature}
                             °C
                           </Typography>
                         </Stack>
 
                         <LinearProgress
-                          variant='determinate'
-                          value={Math.min(
-                            sensor.currentTemperature,
-                            100
-                          )}
+                          variant="determinate"
+                          value={Math.min(sensor.currentTemperature, 100)}
                           sx={{
                             height: 10,
                             borderRadius: 10,
 
-                            bgcolor:
-                              'rgba(255,255,255,0.08)',
+                            bgcolor: "rgba(255,255,255,0.08)",
 
-                            '& .MuiLinearProgress-bar':
-                              {
-                                bgcolor:
-                                  '#84cc16',
-                              },
+                            "& .MuiLinearProgress-bar": {
+                              bgcolor: "#84cc16",
+                            },
                           }}
                         />
                       </Box>
@@ -540,24 +488,24 @@ useEffect(() => {
                       {/* HUMIDITY */}
                       <Box>
                         <Stack
-                          direction='row'
-                          justifyContent='space-between'
+                          direction="row"
+                          justifyContent="space-between"
                           mb={1}
                         >
                           <Stack
-                            direction='row'
+                            direction="row"
                             spacing={1}
-                            alignItems='center'
+                            alignItems="center"
                           >
                             <WaterDropIcon
                               sx={{
-                                color: '#38bdf8',
+                                color: "#38bdf8",
                               }}
                             />
 
                             <Typography
                               sx={{
-                                color: '#e5e7eb',
+                                color: "#e5e7eb",
                               }}
                             >
                               Humidity
@@ -565,50 +513,41 @@ useEffect(() => {
                           </Stack>
 
                           <Typography
-                            fontWeight='bold'
+                            fontWeight="bold"
                             sx={{
-                              color: '#fff',
+                              color: "#fff",
                               fontSize: 30,
                             }}
                           >
-                            {
-                              sensor.currentHumidity
-                            }
-                            % RH
+                            {sensor.currentHumidity}% RH
                           </Typography>
                         </Stack>
 
                         <LinearProgress
-                          variant='determinate'
-                          value={Math.min(
-                            sensor.currentHumidity,
-                            100
-                          )}
+                          variant="determinate"
+                          value={Math.min(sensor.currentHumidity, 100)}
                           sx={{
                             height: 10,
                             borderRadius: 10,
 
-                            bgcolor:
-                              'rgba(255,255,255,0.08)',
+                            bgcolor: "rgba(255,255,255,0.08)",
 
-                            '& .MuiLinearProgress-bar':
-                              {
-                                bgcolor:
-                                  '#22c55e',
-                              },
+                            "& .MuiLinearProgress-bar": {
+                              bgcolor: "#22c55e",
+                            },
                           }}
                         />
                       </Box>
 
                       {/* SENSOR STATUS */}
                       <Stack
-                        direction='row'
-                        justifyContent='space-between'
-                        alignItems='center'
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
                       >
                         <Typography
                           sx={{
-                            color: '#9ca3af',
+                            color: "#9ca3af",
                             fontSize: 16,
                           }}
                         >
@@ -616,28 +555,19 @@ useEffect(() => {
                         </Typography>
 
                         <Chip
-                          label={
-                            sensor.isOnline
-                              ? 'ONLINE'
-                              : 'OFFLINE'
-                          }
+                          label={sensor.isOnline ? "ONLINE" : "OFFLINE"}
                           sx={{
-                            bgcolor:
-                              sensor.isOnline
-                                ? 'rgba(34,197,94,0.15)'
-                                : 'rgba(239,68,68,0.15)',
+                            bgcolor: sensor.isOnline
+                              ? "rgba(34,197,94,0.15)"
+                              : "rgba(239,68,68,0.15)",
 
-                            color:
-                              sensor.isOnline
-                                ? '#22c55e'
-                                : '#ef4444',
+                            color: sensor.isOnline ? "#22c55e" : "#ef4444",
 
-                            fontWeight: 'bold',
+                            fontWeight: "bold",
 
-                            border:
-                              sensor.isOnline
-                                ? '1px solid rgba(34,197,94,0.3)'
-                                : '1px solid rgba(239,68,68,0.3)',
+                            border: sensor.isOnline
+                              ? "1px solid rgba(34,197,94,0.3)"
+                              : "1px solid rgba(239,68,68,0.3)",
                           }}
                         />
                       </Stack>
@@ -646,82 +576,65 @@ useEffect(() => {
                       <Box
                         sx={{
                           p: 2.5,
-                          borderRadius: '18px',
+                          borderRadius: "18px",
 
-                          background:
-                            'rgba(255,255,255,0.03)',
+                          background: "rgba(255,255,255,0.03)",
 
-                          border:
-                            '1px solid rgba(255,255,255,0.05)',
+                          border: "1px solid rgba(255,255,255,0.05)",
                         }}
                       >
                         <Typography
                           sx={{
-                            color: '#84cc16',
+                            color: "#84cc16",
                             fontSize: 13,
                             mb: 1.5,
-                            fontWeight: 'bold',
+                            fontWeight: "bold",
                           }}
                         >
                           CONFIGURED RANGE
                         </Typography>
                         <Typography
                           sx={{
-                            color: '#fff',
+                            color: "#fff",
                             mb: 1,
                             fontSize: 16,
                           }}
                         >
-                          Temp:{' '}
-                          {
-                            sensor.temperatureLowThreshold
-                          }
-                          °C to{' '}
-                          {
-                            sensor.temperatureHighThreshold
-                          }
+                          Temp: {sensor.temperatureLowThreshold}
+                          °C to {sensor.temperatureHighThreshold}
                           °C
                         </Typography>
 
                         <Typography
                           sx={{
-                            color: '#fff',
+                            color: "#fff",
                             fontSize: 16,
                           }}
                         >
-                          Humidity:{' '}
-                          {
-                            sensor.humidityLowThreshold
-                          }
-                          % to{' '}
-                          {
-                            sensor.humidityHighThreshold
-                          }
-                          %
+                          Humidity: {sensor.humidityLowThreshold}% to{" "}
+                          {sensor.humidityHighThreshold}%
                         </Typography>
                       </Box>
 
                       {/* LAST UPDATED */}
-                      <Stack
-                        direction='row'
-                        spacing={1}
-                        alignItems='center'
-                      >
+                      <Stack direction="row" spacing={1} alignItems="center">
                         <AccessTimeIcon
                           sx={{
-                            color: '#84cc16',
+                            color: "#84cc16",
                             fontSize: 18,
                           }}
                         />
 
                         <Typography
                           sx={{
-                            color: '#9ad47f',
+                            color: "#9ad47f",
                             fontSize: 15,
                           }}
                         >
-                          Last Updated:{' '}
-                          {currentTime.toLocaleTimeString()}
+                          Last Updated:{" "}
+                          {sensor.updatedAt
+                            ? new Date(sensor.updatedAt).toLocaleTimeString()
+                            : "-"}
                         </Typography>
                       </Stack>
                     </Stack>
@@ -729,13 +642,13 @@ useEffect(() => {
                     <Box
                       sx={{
                         py: 8,
-                        textAlign: 'center',
+                        textAlign: "center",
                       }}
                     >
                       <SensorsIcon
                         sx={{
                           fontSize: 80,
-                          color: '#ef4444',
+                          color: "#ef4444",
                           opacity: 0.6,
                         }}
                       />
@@ -743,8 +656,8 @@ useEffect(() => {
                       <Typography
                         mt={2}
                         sx={{
-                          color: '#ef4444',
-                          fontWeight: 'bold',
+                          color: "#ef4444",
+                          fontWeight: "bold",
                           fontSize: 22,
                         }}
                       >
@@ -755,11 +668,11 @@ useEffect(() => {
                 </Box>
               </Card>
             </Grid>
-          )
+          );
         })}
       </Grid>
     </Box>
-  )
-}
+  );
+};
 
-export default WMSDashboard
+export default WMSDashboard;
