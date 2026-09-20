@@ -37,7 +37,7 @@ import { socket } from "./services/socket";
 import { useEffect } from "react";
 import { toast } from "react-toastify";
 import { API_ERROR_EVENT } from "./services/apis/api-error-events";
-
+import HistoryAnalysisScreen from "./pages/HistoryAnalysisScreen";
 import WarehouseManagement from "./pages/WarehouseManagement/WarehouseManagement";
 import SimManagement from "./pages/SimManagement/SimManagement";
 import DeviceSimMapping from "./pages/DeviceSimMapping/DeviceSimMapping";
@@ -668,6 +668,10 @@ function App() {
               <Route
                 path="/analytics-dashboard"
                 element={<AnalyticsDashboard />}
+              />
+              <Route
+                path="/history-analysis"
+                element={<HistoryAnalysisScreen />}
               />
             </Route>
 
