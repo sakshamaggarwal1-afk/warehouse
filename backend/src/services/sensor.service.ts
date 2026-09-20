@@ -41,8 +41,6 @@ export const updateSensorService = async (
 
   Object.assign(sensor, payload);
 
-  sensor.lastDataReceivedAt = new Date();
-
   await sensor.save();
   await sensor.populate("warehouseId");
   await SensorHistory.create({
@@ -136,7 +134,40 @@ export const updateSensorService = async (
 
   return sensor;
 };
+export const updateSensorReadingService = async (
+  id: string,
+  temperature: number,
+  humidity: number,
+) => {
+  const sensor = await Sensor.findById(id).populate("warehouseId");
 
+  if (!sensor) {
+    return null;
+  }
+
+  sensor.currentTemperature = temperature;
+  sensor.currentHumidity = humidity;
+
+  // Actual sensor data received
+  // sensor.lastDataReceivedAt = new Date();
+
+  // Actual communication received
+  sensor.isOnline = true;
+
+  await sensor.save();
+
+  await SensorHistory.create({
+    sensorId: sensor._id,
+
+    warehouseId: (sensor.warehouseId as any)?._id,
+
+    temperature: sensor.currentTemperature,
+
+    humidity: sensor.currentHumidity,
+  });
+
+  return sensor;
+};
 export const deleteSensorService = async (id: string) => {
   return await Sensor.findByIdAndUpdate(
     id,

@@ -44,7 +44,9 @@ export interface ISensor extends Document {
 
   createdTimezone: string;
   modifiedTimezone?: string;
-
+  reportingIntervalMinutes: number;
+  communicationGraceMinutes: number;
+  // lastDataReceivedAt?: Date;
   createdOffset: string;
   modifiedOffset?: string;
 }
@@ -92,6 +94,19 @@ const sensorSchema = new Schema<ISensor>(
     temperatureLowThreshold: {
       type: Number,
       required: true,
+    },
+    reportingIntervalMinutes: {
+      type: Number,
+      required: true,
+      default: 15,
+      min: 1,
+    },
+
+    communicationGraceMinutes: {
+      type: Number,
+      required: true,
+      default: 5,
+      min: 0,
     },
 
     humidityHighThreshold: {
