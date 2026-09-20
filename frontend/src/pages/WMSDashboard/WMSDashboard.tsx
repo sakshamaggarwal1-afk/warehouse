@@ -185,7 +185,9 @@ const WMSDashboard = () => {
   return (
     <Box
       sx={{
-        p: 3,
+        px: 2,
+        pt: 0.5,
+        pb: 2,
         minHeight: "100vh",
       }}
     >
@@ -194,7 +196,7 @@ const WMSDashboard = () => {
         direction="row"
         justifyContent="space-between"
         alignItems="center"
-        mb={4}
+        mb={1.5}
       >
         <Box>
           <Typography
@@ -202,9 +204,11 @@ const WMSDashboard = () => {
             fontWeight="bold"
             sx={{
               color: "#ffffff",
+              fontSize: 32,
+              lineHeight: 1.1,
             }}
           >
-            WMS Operational Dashboard
+            T- H Dashboard
           </Typography>
 
           <Typography
@@ -239,8 +243,8 @@ const WMSDashboard = () => {
       {/* TOP STATS */}
       <Grid
         container
-        spacing={3}
-        mb={4}
+        spacing={2}
+        mb={2.5}
         sx={{
           width: "100%",
           maxWidth: "none",
@@ -275,11 +279,12 @@ const WMSDashboard = () => {
           //   color: "#f59e0b",
           // },
         ].map((item, i) => (
-          <Grid item xs={12} md={6} lg={4} key={i}>
+          <Grid item xs={12} sm={4} key={i}>
             <Card
               sx={{
-                p: 2.5,
-                borderRadius: "24px",
+                p: 1.5,
+                minHeight: 100,
+                borderRadius: "16px",
                 border: "1px solid rgba(120,180,90,0.15)",
 
                 background:
@@ -317,6 +322,8 @@ const WMSDashboard = () => {
                     fontWeight="bold"
                     sx={{
                       color: "#fff",
+                      fontSize: 30,
+                      lineHeight: 1.1,
                     }}
                   >
                     {item.value}
@@ -325,9 +332,9 @@ const WMSDashboard = () => {
 
                 <Box
                   sx={{
-                    width: 68,
-                    height: 68,
-                    borderRadius: "22px",
+                    width: 48,
+                    height: 48,
+                    borderRadius: "14px",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -347,7 +354,7 @@ const WMSDashboard = () => {
       </Grid>
 
       {/* WAREHOUSE CARDS */}
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         {warehouses.map((warehouse) => {
           const sensor = getWarehouseSensor(warehouse._id);
 
@@ -360,7 +367,7 @@ const WMSDashboard = () => {
               <Card
                 sx={{
                   height: "100%",
-                  borderRadius: "28px",
+                  borderRadius: "18px",
                   overflow: "hidden",
 
                   background:
@@ -383,7 +390,7 @@ const WMSDashboard = () => {
                 {/* TOP */}
                 <Box
                   sx={{
-                    p: 3,
+                    p: 2,
                     borderBottom: "1px solid rgba(255,255,255,0.05)",
                   }}
                 >
@@ -394,10 +401,10 @@ const WMSDashboard = () => {
                   >
                     <Box>
                       <Typography
-                        variant="h5"
                         fontWeight="bold"
                         sx={{
                           color: "#ffffff",
+                          fontSize: 22,
                         }}
                       >
                         {warehouse.warehouseName}
@@ -406,8 +413,8 @@ const WMSDashboard = () => {
                       <Typography
                         sx={{
                           color: "#7ee787",
-                          mt: 1,
-                          fontSize: 22,
+                          mt: 0.3,
+                          fontSize: 17,
                         }}
                       >
                         {warehouse.warehouseNumber}
@@ -427,9 +434,9 @@ const WMSDashboard = () => {
                 </Box>
 
                 {/* BODY */}
-                <Box sx={{ p: 3 }}>
+                <Box sx={{ p: 2 }}>
                   {sensor ? (
-                    <Stack spacing={3}>
+                    <Stack spacing={2}>
                       {/* TEMP */}
                       <Box>
                         <Stack
@@ -445,6 +452,7 @@ const WMSDashboard = () => {
                             <DeviceThermostatIcon
                               sx={{
                                 color: "#eab308",
+                                fontSize: 20,
                               }}
                             />
 
@@ -461,7 +469,7 @@ const WMSDashboard = () => {
                             fontWeight="bold"
                             sx={{
                               color: "#fff",
-                              fontSize: 30,
+                              fontSize: 24,
                             }}
                           >
                             {sensor.currentTemperature}
@@ -473,7 +481,7 @@ const WMSDashboard = () => {
                           variant="determinate"
                           value={Math.min(sensor.currentTemperature, 100)}
                           sx={{
-                            height: 10,
+                            height: 7,
                             borderRadius: 10,
 
                             bgcolor: "rgba(255,255,255,0.08)",
@@ -500,6 +508,7 @@ const WMSDashboard = () => {
                             <WaterDropIcon
                               sx={{
                                 color: "#38bdf8",
+                                fontSize: 20,
                               }}
                             />
 
@@ -516,7 +525,7 @@ const WMSDashboard = () => {
                             fontWeight="bold"
                             sx={{
                               color: "#fff",
-                              fontSize: 30,
+                              fontSize: 24,
                             }}
                           >
                             {sensor.currentHumidity}% RH
@@ -527,7 +536,7 @@ const WMSDashboard = () => {
                           variant="determinate"
                           value={Math.min(sensor.currentHumidity, 100)}
                           sx={{
-                            height: 10,
+                            height: 7,
                             borderRadius: 10,
 
                             bgcolor: "rgba(255,255,255,0.08)",
@@ -548,7 +557,7 @@ const WMSDashboard = () => {
                         <Typography
                           sx={{
                             color: "#9ca3af",
-                            fontSize: 16,
+                            fontSize: 14,
                           }}
                         >
                           Sensor Status
@@ -575,8 +584,8 @@ const WMSDashboard = () => {
                       {/* CONFIGURED RANGE */}
                       <Box
                         sx={{
-                          p: 2.5,
-                          borderRadius: "18px",
+                          p: 1.5,
+                          borderRadius: "12px",
 
                           background: "rgba(255,255,255,0.03)",
 
@@ -628,7 +637,7 @@ const WMSDashboard = () => {
                         <Typography
                           sx={{
                             color: "#9ad47f",
-                            fontSize: 15,
+                            fontSize: 13,
                           }}
                         >
                           Last Updated:{" "}
