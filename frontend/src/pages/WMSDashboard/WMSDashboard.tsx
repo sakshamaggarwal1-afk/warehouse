@@ -549,7 +549,7 @@ const WMSDashboard = () => {
                       </Box>
 
                       {/* SENSOR STATUS */}
-                      <Stack
+                      {/* <Stack
                         direction="row"
                         justifyContent="space-between"
                         alignItems="center"
@@ -579,7 +579,7 @@ const WMSDashboard = () => {
                               : "1px solid rgba(239,68,68,0.3)",
                           }}
                         />
-                      </Stack>
+                      </Stack> */}
 
                       {/* CONFIGURED RANGE */}
                       <Box
