@@ -150,7 +150,23 @@ const WMSDashboard = () => {
 
     return "SAFE";
   };
+  const getCommunicationStatus = (sensor: any) => {
+    if (!sensor?.lastDataReceivedAt) {
+      return "OFFLINE";
+    }
 
+    const lastDataTime = new Date(sensor.lastDataReceivedAt).getTime();
+    const now = currentTime.getTime();
+
+    const reportingInterval =
+      (sensor.reportingIntervalMinutes || 15) * 60 * 1000;
+
+    const gracePeriod = (sensor.communicationGraceMinutes || 5) * 60 * 1000;
+
+    const offlineThreshold = lastDataTime + reportingInterval + gracePeriod;
+
+    return now <= offlineThreshold ? "ONLINE" : "OFFLINE";
+  };
   const getStatusColor = (status: string) => {
     switch (status) {
       case "CRITICAL":
@@ -171,7 +187,9 @@ const WMSDashboard = () => {
 
   const totalSensors = sensors.length;
 
-  const onlineSensors = sensors.filter((x) => x.isOnline).length;
+  const onlineSensors = sensors.filter(
+    (sensor) => getCommunicationStatus(sensor) === "ONLINE",
+  ).length;
 
   // const totalAlerts = sensors.filter((sensor) => {
   //   return (
@@ -361,6 +379,8 @@ const WMSDashboard = () => {
           const status = getStatus(sensor);
 
           const statusColor = getStatusColor(status);
+
+          const communicationStatus = getCommunicationStatus(sensor);
 
           return (
             <Grid item xs={12} md={6} lg={4} key={warehouse._id}>
@@ -564,19 +584,24 @@ const WMSDashboard = () => {
                         </Typography>
 
                         <Chip
-                          label={sensor.isOnline ? "ONLINE" : "OFFLINE"}
+                          label={communicationStatus}
                           sx={{
-                            bgcolor: sensor.isOnline
-                              ? "rgba(34,197,94,0.15)"
-                              : "rgba(239,68,68,0.15)",
+                            bgcolor:
+                              communicationStatus === "ONLINE"
+                                ? "rgba(34,197,94,0.15)"
+                                : "rgba(239,68,68,0.15)",
 
-                            color: sensor.isOnline ? "#22c55e" : "#ef4444",
+                            color:
+                              communicationStatus === "ONLINE"
+                                ? "#22c55e"
+                                : "#ef4444",
 
                             fontWeight: "bold",
 
-                            border: sensor.isOnline
-                              ? "1px solid rgba(34,197,94,0.3)"
-                              : "1px solid rgba(239,68,68,0.3)",
+                            border:
+                              communicationStatus === "ONLINE"
+                                ? "1px solid rgba(34,197,94,0.3)"
+                                : "1px solid rgba(239,68,68,0.3)",
                           }}
                         />
                       </Stack>
@@ -641,8 +666,10 @@ const WMSDashboard = () => {
                           }}
                         >
                           Last Updated:{" "}
-                          {sensor.updatedAt
-                            ? new Date(sensor.updatedAt).toLocaleTimeString()
+                          {sensor.lastDataReceivedAt
+                            ? new Date(
+                                sensor.lastDataReceivedAt,
+                              ).toLocaleTimeString()
                             : "-"}
                         </Typography>
                       </Stack>
