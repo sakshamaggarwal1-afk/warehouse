@@ -368,6 +368,148 @@ const HistoryAnalysisScreen = () => {
   /* =========================================================
      LOAD ANALYTICS
   ========================================================= */
+  //   const downloadPDF = async () => {
+  //     try {
+  //       setLoading(true);
+
+  //       const pdf = new jsPDF({
+  //         orientation: "landscape",
+  //         unit: "mm",
+  //         format: "a4",
+  //       });
+
+  //       const warehouseName =
+  //         warehouses.find(
+  //           (warehouse) => String(warehouse._id) === String(selectedWarehouse),
+  //         )?.warehouseName || "Warehouse";
+
+  //       const sensorName =
+  //         selectedSensor === "all"
+  //           ? "All Sensors"
+  //           : selectedSensorData[0]?.sensorName || "Sensor";
+
+  //       // PDF Header
+  //       pdf.setFontSize(18);
+  //       pdf.text("WMS - History & Analysis Report", 14, 15);
+
+  //       pdf.setFontSize(10);
+  //       pdf.text(`Warehouse: ${warehouseName}`, 14, 23);
+  //       pdf.text(`Sensor: ${sensorName}`, 14, 29);
+  //       pdf.text(`From: ${fromDate}`, 14, 35);
+  //       pdf.text(`To: ${toDate}`, 14, 41);
+
+  //       // Summary
+  //       pdf.setFontSize(13);
+  //       pdf.text("Environmental Summary", 14, 52);
+
+  //       pdf.setFontSize(10);
+
+  //       pdf.text(`Avg Temperature: ${avgTemperature.toFixed(1)} °C`, 14, 60);
+
+  //       pdf.text(`Max Temperature: ${maxTemperature.toFixed(1)} °C`, 75, 60);
+
+  //       pdf.text(`Min Temperature: ${minTemperature.toFixed(1)} °C`, 140, 60);
+
+  //       pdf.text(`Avg Humidity: ${avgHumidity.toFixed(1)} %`, 14, 68);
+
+  //       pdf.text(`Max Humidity: ${maxHumidity.toFixed(1)} %`, 75, 68);
+
+  //       pdf.text(`Min Humidity: ${minHumidity.toFixed(1)} %`, 140, 68);
+
+  //       // Current visible chart
+  //       const chartElement = document.querySelector(
+  //         ".recharts-wrapper",
+  //       ) as HTMLElement | null;
+
+  //       if (chartElement) {
+  //         const canvas = await html2canvas(chartElement, {
+  //           backgroundColor: "#071512",
+  //           scale: 2,
+  //         });
+
+  //         const imageData = canvas.toDataURL("image/png");
+
+  //         const chartWidth = 270;
+  //         const chartHeight = (canvas.height * chartWidth) / canvas.width;
+
+  //         pdf.setFontSize(13);
+  //         pdf.text(
+  //           `${activeParameter === "temperature" ? "Temperature" : "Humidity"} Trend`,
+  //           14,
+  //           82,
+  //         );
+
+  //         pdf.addImage(imageData, "PNG", 14, 87, chartWidth, chartHeight);
+  //       }
+
+  //       // Historical records
+  //       pdf.addPage();
+
+  //       pdf.setFontSize(15);
+  //       pdf.text("Historical Records", 14, 15);
+
+  //       pdf.setFontSize(9);
+
+  //       let y = 25;
+
+  //       pdf.text("Date & Time", 14, y);
+  //       pdf.text("Sensor", 65, y);
+  //       pdf.text("Temperature", 125, y);
+  //       pdf.text("Humidity", 170, y);
+  //       pdf.text("Status", 215, y);
+
+  //       y += 7;
+
+  //       pdf.line(14, y, 280, y);
+
+  //       y += 7;
+
+  //       const records = analytics?.records ?? [];
+
+  //       for (const record of records) {
+  //         if (y > 190) {
+  //           pdf.addPage();
+
+  //           y = 15;
+
+  //           pdf.setFontSize(9);
+
+  //           pdf.text("Date & Time", 14, y);
+  //           pdf.text("Sensor", 65, y);
+  //           pdf.text("Temperature", 125, y);
+  //           pdf.text("Humidity", 170, y);
+  //           pdf.text("Status", 215, y);
+
+  //           y += 10;
+  //         }
+
+  //         pdf.text(new Date(record.dateTime).toLocaleString(), 14, y);
+
+  //         pdf.text(String(record.sensorName || "").substring(0, 28), 65, y);
+
+  //         pdf.text(`${record.temperature} °C`, 125, y);
+
+  //         pdf.text(`${record.humidity} %`, 170, y);
+
+  //         pdf.text(record.status, 215, y);
+
+  //         y += 6;
+  //       }
+
+  //       const safeWarehouseName = warehouseName.replace(/[^a-zA-Z0-9-_]/g, "_");
+
+  //       const safeSensorName = sensorName.replace(/[^a-zA-Z0-9-_]/g, "_");
+
+  //       pdf.save(
+  //         `WMS_History_${safeWarehouseName}_${safeSensorName}_${fromDate}_to_${toDate}.pdf`,
+  //       );
+  //     } catch (error) {
+  //       console.error("PDF generation failed:", error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
   const downloadPDF = async () => {
     try {
       setLoading(true);
@@ -377,6 +519,32 @@ const HistoryAnalysisScreen = () => {
         unit: "mm",
         format: "a4",
       });
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      const margin = 12;
+      const contentWidth = pageWidth - margin * 2;
+
+      // ---------------------------------------------------------
+      // COLORS
+      // ---------------------------------------------------------
+
+      const darkGreen: [number, number, number] = [7, 21, 18];
+
+      const green: [number, number, number] = [132, 204, 22];
+
+      const lightGreen: [number, number, number] = [225, 245, 215];
+
+      const border: [number, number, number] = [205, 220, 210];
+
+      const textDark: [number, number, number] = [35, 45, 40];
+
+      const textGray: [number, number, number] = [100, 110, 105];
+
+      // ---------------------------------------------------------
+      // WAREHOUSE / SENSOR
+      // ---------------------------------------------------------
 
       const warehouseName =
         warehouses.find(
@@ -388,120 +556,469 @@ const HistoryAnalysisScreen = () => {
           ? "All Sensors"
           : selectedSensorData[0]?.sensorName || "Sensor";
 
-      // PDF Header
+      // ---------------------------------------------------------
+      // DATE FORMAT
+      // ---------------------------------------------------------
+
+      const formatDate = (dateString: string) => {
+        if (!dateString) {
+          return "--";
+        }
+
+        const date = new Date(`${dateString}T00:00:00`);
+
+        return date.toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      };
+
+      const generatedDate = new Date().toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+
+      // =========================================================
+      // PAGE 1
+      // =========================================================
+
+      // ---------------------------------------------------------
+      // HEADER
+      // ---------------------------------------------------------
+
+      pdf.setFillColor(...darkGreen);
+
+      pdf.roundedRect(margin, 10, contentWidth, 20, 3, 3, "F");
+
+      pdf.setTextColor(255, 255, 255);
+
+      pdf.setFont("helvetica", "bold");
       pdf.setFontSize(18);
-      pdf.text("WMS - History & Analysis Report", 14, 15);
 
+      pdf.text("WMS - HISTORY & ANALYSIS REPORT", margin + 7, 23);
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(9);
+
+      pdf.setTextColor(180, 205, 190);
+
+      pdf.text(`Generated: ${generatedDate}`, pageWidth - margin - 7, 21, {
+        align: "right",
+      });
+
+      // ---------------------------------------------------------
+      // INFORMATION BOX
+      // ---------------------------------------------------------
+
+      const infoY = 36;
+      const infoHeight = 20;
+
+      pdf.setFillColor(248, 251, 249);
+
+      pdf.setDrawColor(...border);
+
+      pdf.roundedRect(margin, infoY, contentWidth, infoHeight, 2, 2, "FD");
+
+      const col1 = margin + 7;
+
+      const col2 = margin + contentWidth * 0.34;
+
+      const col3 = margin + contentWidth * 0.67;
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(8);
+      pdf.setTextColor(...textGray);
+
+      pdf.text("WAREHOUSE", col1, infoY + 7);
+
+      pdf.text("SENSOR", col2, infoY + 7);
+
+      pdf.text("DATE RANGE", col3, infoY + 7);
+
+      pdf.setFont("helvetica", "bold");
       pdf.setFontSize(10);
-      pdf.text(`Warehouse: ${warehouseName}`, 14, 23);
-      pdf.text(`Sensor: ${sensorName}`, 14, 29);
-      pdf.text(`From: ${fromDate}`, 14, 35);
-      pdf.text(`To: ${toDate}`, 14, 41);
+      pdf.setTextColor(...textDark);
 
-      // Summary
-      pdf.setFontSize(13);
-      pdf.text("Environmental Summary", 14, 52);
+      pdf.text(warehouseName, col1, infoY + 14);
 
+      pdf.text(sensorName, col2, infoY + 14);
+
+      pdf.text(
+        `${formatDate(fromDate)}  to  ${formatDate(toDate)}`,
+        col3,
+        infoY + 14,
+      );
+
+      // =========================================================
+      // ENVIRONMENTAL SUMMARY
+      // =========================================================
+
+      const summaryY = 62;
+
+      const summaryHeight = 67;
+
+      pdf.setFillColor(248, 251, 249);
+
+      pdf.setDrawColor(...border);
+
+      pdf.roundedRect(
+        margin,
+        summaryY,
+        contentWidth,
+        summaryHeight,
+        3,
+        3,
+        "FD",
+      );
+
+      // ---------------------------------------------------------
+      // SUMMARY HEADER
+      // ---------------------------------------------------------
+
+      pdf.setFillColor(...green);
+
+      pdf.roundedRect(margin, summaryY, contentWidth, 10, 3, 3, "F");
+
+      pdf.rect(margin, summaryY + 5, contentWidth, 5, "F");
+
+      pdf.setTextColor(30, 50, 35);
+
+      pdf.setFont("helvetica", "bold");
       pdf.setFontSize(10);
 
-      pdf.text(`Avg Temperature: ${avgTemperature.toFixed(1)} °C`, 14, 60);
+      pdf.text("ENVIRONMENTAL SUMMARY", margin + 6, summaryY + 7);
 
-      pdf.text(`Max Temperature: ${maxTemperature.toFixed(1)} °C`, 75, 60);
+      // ---------------------------------------------------------
+      // SUMMARY CARDS
+      // ---------------------------------------------------------
 
-      pdf.text(`Min Temperature: ${minTemperature.toFixed(1)} °C`, 140, 60);
+      const cardGap = 5;
 
-      pdf.text(`Avg Humidity: ${avgHumidity.toFixed(1)} %`, 14, 68);
+      const cardWidth = (contentWidth - 14 - cardGap * 2) / 3;
 
-      pdf.text(`Max Humidity: ${maxHumidity.toFixed(1)} %`, 75, 68);
+      const cardHeight = 20;
 
-      pdf.text(`Min Humidity: ${minHumidity.toFixed(1)} %`, 140, 68);
+      const cardX1 = margin + 7;
 
-      // Current visible chart
+      const cardX2 = cardX1 + cardWidth + cardGap;
+
+      const cardX3 = cardX2 + cardWidth + cardGap;
+
+      const row1Y = summaryY + 16;
+
+      const row2Y = summaryY + 41;
+
+      const drawMetricCard = (
+        x: number,
+        y: number,
+        title: string,
+        value: string,
+      ) => {
+        pdf.setFillColor(255, 255, 255);
+
+        pdf.setDrawColor(...border);
+
+        pdf.roundedRect(x, y, cardWidth, cardHeight, 2, 2, "FD");
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(7);
+        pdf.setTextColor(...textGray);
+
+        pdf.text(title, x + 5, y + 7);
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(13);
+        pdf.setTextColor(...textDark);
+
+        pdf.text(value, x + 5, y + 15);
+      };
+
+      drawMetricCard(
+        cardX1,
+        row1Y,
+        "Average Temperature",
+        `${avgTemperature.toFixed(1)} °C`,
+      );
+
+      drawMetricCard(
+        cardX2,
+        row1Y,
+        "Maximum Temperature",
+        `${maxTemperature.toFixed(1)} °C`,
+      );
+
+      drawMetricCard(
+        cardX3,
+        row1Y,
+        "Minimum Temperature",
+        `${minTemperature.toFixed(1)} °C`,
+      );
+
+      drawMetricCard(
+        cardX1,
+        row2Y,
+        "Average Humidity",
+        `${avgHumidity.toFixed(1)} %`,
+      );
+
+      drawMetricCard(
+        cardX2,
+        row2Y,
+        "Maximum Humidity",
+        `${maxHumidity.toFixed(1)} %`,
+      );
+
+      drawMetricCard(
+        cardX3,
+        row2Y,
+        "Minimum Humidity",
+        `${minHumidity.toFixed(1)} %`,
+      );
+
+      // =========================================================
+      // TREND CHART
+      // =========================================================
+
       const chartElement = document.querySelector(
         ".recharts-wrapper",
       ) as HTMLElement | null;
+
+      let chartBottom = summaryY + summaryHeight;
 
       if (chartElement) {
         const canvas = await html2canvas(chartElement, {
           backgroundColor: "#071512",
           scale: 2,
+          useCORS: true,
+          logging: false,
         });
 
         const imageData = canvas.toDataURL("image/png");
 
-        const chartWidth = 270;
-        const chartHeight = (canvas.height * chartWidth) / canvas.width;
+        const chartTitleY = chartBottom + 12;
 
-        pdf.setFontSize(13);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(12);
+        pdf.setTextColor(...textDark);
+
         pdf.text(
-          `${activeParameter === "temperature" ? "Temperature" : "Humidity"} Trend`,
-          14,
-          82,
+          activeParameter === "temperature"
+            ? "TEMPERATURE TREND"
+            : "HUMIDITY TREND",
+          margin,
+          chartTitleY,
         );
 
-        pdf.addImage(imageData, "PNG", 14, 87, chartWidth, chartHeight);
+        const chartY = chartTitleY + 5;
+
+        const chartWidth = contentWidth;
+
+        const maxChartHeight = 72;
+
+        let chartHeight = (canvas.height * chartWidth) / canvas.width;
+
+        chartHeight = Math.min(chartHeight, maxChartHeight);
+
+        pdf.addImage(imageData, "PNG", margin, chartY, chartWidth, chartHeight);
+
+        chartBottom = chartY + chartHeight;
       }
 
-      // Historical records
+      // ---------------------------------------------------------
+      // PAGE 1 FOOTER
+      // ---------------------------------------------------------
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(7);
+      pdf.setTextColor(...textGray);
+
+      pdf.text("WMS - Warehouse Monitoring System", margin, pageHeight - 7);
+
+      pdf.text("Page 1", pageWidth - margin, pageHeight - 7, {
+        align: "right",
+      });
+
+      // =========================================================
+      // HISTORICAL RECORDS PAGE
+      // =========================================================
+
       pdf.addPage();
 
-      pdf.setFontSize(15);
-      pdf.text("Historical Records", 14, 15);
+      let currentPage = 2;
 
-      pdf.setFontSize(9);
+      // ---------------------------------------------------------
+      // PAGE HEADER
+      // ---------------------------------------------------------
 
-      let y = 25;
+      pdf.setFillColor(...darkGreen);
 
-      pdf.text("Date & Time", 14, y);
-      pdf.text("Sensor", 65, y);
-      pdf.text("Temperature", 125, y);
-      pdf.text("Humidity", 170, y);
-      pdf.text("Status", 215, y);
+      pdf.roundedRect(margin, 10, contentWidth, 15, 2, 2, "F");
 
-      y += 7;
+      pdf.setTextColor(255, 255, 255);
 
-      pdf.line(14, y, 280, y);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(13);
 
-      y += 7;
+      pdf.text("HISTORICAL RECORDS", margin + 6, 20);
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(8);
+
+      pdf.text(`${warehouseName} • ${sensorName}`, pageWidth - margin - 6, 20, {
+        align: "right",
+      });
+
+      // ---------------------------------------------------------
+      // TABLE
+      // ---------------------------------------------------------
 
       const records = analytics?.records ?? [];
 
+      let y = 34;
+
+      const rowHeight = 8;
+
+      const drawTableHeader = () => {
+        pdf.setFillColor(235, 242, 237);
+
+        pdf.setDrawColor(...border);
+
+        pdf.rect(margin, y, contentWidth, rowHeight, "FD");
+
+        pdf.setFont("helvetica", "bold");
+
+        pdf.setFontSize(7);
+
+        pdf.setTextColor(...textDark);
+
+        pdf.text("DATE & TIME", margin + 4, y + 5);
+
+        pdf.text("SENSOR", margin + 60, y + 5);
+
+        pdf.text("TEMPERATURE", margin + 125, y + 5);
+
+        pdf.text("HUMIDITY", margin + 175, y + 5);
+
+        pdf.text("STATUS", margin + 225, y + 5);
+
+        y += rowHeight;
+      };
+
+      drawTableHeader();
+
+      // ---------------------------------------------------------
+      // RECORD ROWS
+      // ---------------------------------------------------------
+
       for (const record of records) {
-        if (y > 190) {
+        if (y > pageHeight - 18) {
+          pdf.setFont("helvetica", "normal");
+
+          pdf.setFontSize(7);
+
+          pdf.setTextColor(...textGray);
+
+          pdf.text("WMS - Warehouse Monitoring System", margin, pageHeight - 7);
+
+          pdf.text(`Page ${currentPage}`, pageWidth - margin, pageHeight - 7, {
+            align: "right",
+          });
+
           pdf.addPage();
 
-          y = 15;
+          currentPage++;
 
-          pdf.setFontSize(9);
+          y = 20;
 
-          pdf.text("Date & Time", 14, y);
-          pdf.text("Sensor", 65, y);
-          pdf.text("Temperature", 125, y);
-          pdf.text("Humidity", 170, y);
-          pdf.text("Status", 215, y);
-
-          y += 10;
+          drawTableHeader();
         }
 
-        pdf.text(new Date(record.dateTime).toLocaleString(), 14, y);
+        const rowBg =
+          records.indexOf(record) % 2 === 0 ? [255, 255, 255] : [248, 251, 249];
 
-        pdf.text(String(record.sensorName || "").substring(0, 28), 65, y);
+        pdf.setFillColor(rowBg[0], rowBg[1], rowBg[2]);
 
-        pdf.text(`${record.temperature} °C`, 125, y);
+        pdf.setDrawColor(235, 240, 237);
 
-        pdf.text(`${record.humidity} %`, 170, y);
+        pdf.rect(margin, y, contentWidth, rowHeight, "FD");
 
-        pdf.text(record.status, 215, y);
+        pdf.setFont("helvetica", "normal");
 
-        y += 6;
+        pdf.setFontSize(7);
+
+        pdf.setTextColor(...textDark);
+
+        pdf.text(
+          new Date(record.dateTime).toLocaleString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          margin + 4,
+          y + 5,
+        );
+
+        pdf.text(
+          String(record.sensorName || "").substring(0, 28),
+          margin + 60,
+          y + 5,
+        );
+
+        pdf.text(
+          `${Number(record.temperature ?? 0).toFixed(1)} °C`,
+          margin + 125,
+          y + 5,
+        );
+
+        pdf.text(
+          `${Number(record.humidity ?? 0).toFixed(1)} %`,
+          margin + 175,
+          y + 5,
+        );
+
+        if (record.status === "Normal") {
+          pdf.setTextColor(22, 140, 75);
+        } else {
+          pdf.setTextColor(220, 55, 55);
+        }
+
+        pdf.setFont("helvetica", "bold");
+
+        pdf.text(record.status, margin + 225, y + 5);
+
+        y += rowHeight;
       }
+
+      // ---------------------------------------------------------
+      // FINAL FOOTER
+      // ---------------------------------------------------------
+
+      pdf.setFont("helvetica", "normal");
+
+      pdf.setFontSize(7);
+
+      pdf.setTextColor(...textGray);
+
+      pdf.text("WMS - Warehouse Monitoring System", margin, pageHeight - 7);
+
+      pdf.text(`Page ${currentPage}`, pageWidth - margin, pageHeight - 7, {
+        align: "right",
+      });
+
+      // =========================================================
+      // FILE NAME
+      // =========================================================
 
       const safeWarehouseName = warehouseName.replace(/[^a-zA-Z0-9-_]/g, "_");
 
       const safeSensorName = sensorName.replace(/[^a-zA-Z0-9-_]/g, "_");
 
       pdf.save(
-        `WMS_History_${safeWarehouseName}_${safeSensorName}_${fromDate}_to_${toDate}.pdf`,
+        `WMS_History_Report_${safeWarehouseName}_${safeSensorName}_${fromDate}_to_${toDate}.pdf`,
       );
     } catch (error) {
       console.error("PDF generation failed:", error);
