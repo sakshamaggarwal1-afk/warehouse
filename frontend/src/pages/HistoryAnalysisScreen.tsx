@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 import {
   Box,
   Card,
@@ -169,9 +170,30 @@ const HistoryAnalysisScreen = () => {
 
   const [loading, setLoading] = useState(false);
 
-  const [fromDate, setFromDate] = useState("2026-09-19");
+  const getDateString = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
 
-  const [toDate, setToDate] = useState("2026-09-20");
+    return `${year}-${month}-${day}`;
+  };
+
+  const getDefaultDateRange = () => {
+    const today = new Date();
+
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+
+    return {
+      from: getDateString(yesterday),
+      to: getDateString(today),
+    };
+  };
+
+  const defaultDateRange = getDefaultDateRange();
+
+  const [fromDate, setFromDate] = useState(defaultDateRange.from);
+  const [toDate, setToDate] = useState(defaultDateRange.to);
 
   /* =========================================================
      SUMMARY VALUES
@@ -251,16 +273,33 @@ const HistoryAnalysisScreen = () => {
       return [];
     }
 
-    return analytics.timeline.map((item) => ({
-      time: new Date(item.createdAt).toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+    return analytics.timeline.map((item) => {
+      const date = new Date(item.createdAt);
 
-      temperature: Number(item.temperature ?? 0),
+      return {
+        time: date.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
 
-      humidity: Number(item.humidity ?? 0),
-    }));
+        dateTime: date.toLocaleString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+
+        date: date.toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+        }),
+
+        temperature: Number(item.temperature ?? 0),
+
+        humidity: Number(item.humidity ?? 0),
+      };
+    });
   }, [analytics]);
 
   /* =========================================================
@@ -329,7 +368,147 @@ const HistoryAnalysisScreen = () => {
   /* =========================================================
      LOAD ANALYTICS
   ========================================================= */
+  const downloadPDF = async () => {
+    try {
+      setLoading(true);
 
+      const pdf = new jsPDF({
+        orientation: "landscape",
+        unit: "mm",
+        format: "a4",
+      });
+
+      const warehouseName =
+        warehouses.find(
+          (warehouse) => String(warehouse._id) === String(selectedWarehouse),
+        )?.warehouseName || "Warehouse";
+
+      const sensorName =
+        selectedSensor === "all"
+          ? "All Sensors"
+          : selectedSensorData[0]?.sensorName || "Sensor";
+
+      // PDF Header
+      pdf.setFontSize(18);
+      pdf.text("WMS - History & Analysis Report", 14, 15);
+
+      pdf.setFontSize(10);
+      pdf.text(`Warehouse: ${warehouseName}`, 14, 23);
+      pdf.text(`Sensor: ${sensorName}`, 14, 29);
+      pdf.text(`From: ${fromDate}`, 14, 35);
+      pdf.text(`To: ${toDate}`, 14, 41);
+
+      // Summary
+      pdf.setFontSize(13);
+      pdf.text("Environmental Summary", 14, 52);
+
+      pdf.setFontSize(10);
+
+      pdf.text(`Avg Temperature: ${avgTemperature.toFixed(1)} °C`, 14, 60);
+
+      pdf.text(`Max Temperature: ${maxTemperature.toFixed(1)} °C`, 75, 60);
+
+      pdf.text(`Min Temperature: ${minTemperature.toFixed(1)} °C`, 140, 60);
+
+      pdf.text(`Avg Humidity: ${avgHumidity.toFixed(1)} %`, 14, 68);
+
+      pdf.text(`Max Humidity: ${maxHumidity.toFixed(1)} %`, 75, 68);
+
+      pdf.text(`Min Humidity: ${minHumidity.toFixed(1)} %`, 140, 68);
+
+      // Current visible chart
+      const chartElement = document.querySelector(
+        ".recharts-wrapper",
+      ) as HTMLElement | null;
+
+      if (chartElement) {
+        const canvas = await html2canvas(chartElement, {
+          backgroundColor: "#071512",
+          scale: 2,
+        });
+
+        const imageData = canvas.toDataURL("image/png");
+
+        const chartWidth = 270;
+        const chartHeight = (canvas.height * chartWidth) / canvas.width;
+
+        pdf.setFontSize(13);
+        pdf.text(
+          `${activeParameter === "temperature" ? "Temperature" : "Humidity"} Trend`,
+          14,
+          82,
+        );
+
+        pdf.addImage(imageData, "PNG", 14, 87, chartWidth, chartHeight);
+      }
+
+      // Historical records
+      pdf.addPage();
+
+      pdf.setFontSize(15);
+      pdf.text("Historical Records", 14, 15);
+
+      pdf.setFontSize(9);
+
+      let y = 25;
+
+      pdf.text("Date & Time", 14, y);
+      pdf.text("Sensor", 65, y);
+      pdf.text("Temperature", 125, y);
+      pdf.text("Humidity", 170, y);
+      pdf.text("Status", 215, y);
+
+      y += 7;
+
+      pdf.line(14, y, 280, y);
+
+      y += 7;
+
+      const records = analytics?.records ?? [];
+
+      for (const record of records) {
+        if (y > 190) {
+          pdf.addPage();
+
+          y = 15;
+
+          pdf.setFontSize(9);
+
+          pdf.text("Date & Time", 14, y);
+          pdf.text("Sensor", 65, y);
+          pdf.text("Temperature", 125, y);
+          pdf.text("Humidity", 170, y);
+          pdf.text("Status", 215, y);
+
+          y += 10;
+        }
+
+        pdf.text(new Date(record.dateTime).toLocaleString(), 14, y);
+
+        pdf.text(String(record.sensorName || "").substring(0, 28), 65, y);
+
+        pdf.text(`${record.temperature} °C`, 125, y);
+
+        pdf.text(`${record.humidity} %`, 170, y);
+
+        pdf.text(record.status, 215, y);
+
+        y += 6;
+      }
+
+      const safeWarehouseName = warehouseName.replace(/[^a-zA-Z0-9-_]/g, "_");
+
+      const safeSensorName = sensorName.replace(/[^a-zA-Z0-9-_]/g, "_");
+
+      pdf.save(
+        `WMS_History_${safeWarehouseName}_${safeSensorName}_${fromDate}_to_${toDate}.pdf`,
+      );
+    } catch (error) {
+      console.error("PDF generation failed:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
   const loadAnalytics = async (pageOverride = page) => {
     if (!selectedWarehouse) {
       console.log("Analytics skipped: warehouse not selected");
@@ -630,7 +809,7 @@ const HistoryAnalysisScreen = () => {
         <Grid container spacing={1.5} alignItems="end">
           {/* WAREHOUSE */}
 
-          <Grid item xs={12} md={4}>
+          <Grid item xs={12} md={3}>
             <Typography
               sx={{
                 color: "#a1a1aa",
@@ -688,7 +867,7 @@ const HistoryAnalysisScreen = () => {
 
           {/* SENSOR */}
 
-          <Grid item xs={12} md={4}>
+          <Grid item xs={12} md={3}>
             <Typography
               sx={{
                 color: "#a1a1aa",
@@ -749,20 +928,22 @@ const HistoryAnalysisScreen = () => {
 
           {/* DATE */}
 
-          <Grid item xs={12} md={3}>
+          {/* DATE RANGE */}
+
+          <Grid item xs={12} md={6}>
             <Typography
               sx={{
                 color: "#a1a1aa",
-
                 fontSize: 12,
-
                 mb: 0.6,
               }}
             >
               Date Range
             </Typography>
 
-            <Stack direction="row" spacing={1}>
+            <Stack direction="row" spacing={1} alignItems="center">
+              {/* FROM DATE */}
+
               <TextField
                 type="date"
                 size="small"
@@ -773,6 +954,7 @@ const HistoryAnalysisScreen = () => {
                 }}
                 sx={{
                   flex: 1,
+                  minWidth: 0,
 
                   "& .MuiInputBase-input": {
                     color: "#fff",
@@ -793,6 +975,8 @@ const HistoryAnalysisScreen = () => {
                   },
                 }}
               />
+
+              {/* TO DATE */}
 
               <TextField
                 type="date"
@@ -807,6 +991,7 @@ const HistoryAnalysisScreen = () => {
                 }}
                 sx={{
                   flex: 1,
+                  minWidth: 0,
 
                   "& .MuiInputBase-input": {
                     color: "#fff",
@@ -827,42 +1012,74 @@ const HistoryAnalysisScreen = () => {
                   },
                 }}
               />
+
+              {/* APPLY */}
+
+              <Button
+                variant="contained"
+                startIcon={<SearchIcon />}
+                disabled={!selectedWarehouse || invalidDateRange || loading}
+                sx={{
+                  height: 40,
+                  minWidth: 105,
+                  px: 2,
+
+                  textTransform: "none",
+                  fontWeight: 700,
+                  borderRadius: "8px",
+
+                  bgcolor: colors.greenBright,
+                  color: "#06120d",
+
+                  flexShrink: 0,
+
+                  "&:hover": {
+                    bgcolor: "#16a34a",
+                  },
+                }}
+                onClick={() => {
+                  setPage(1);
+                  loadAnalytics(1);
+                }}
+              >
+                Apply
+              </Button>
+
+              {/* DOWNLOAD PDF */}
+
+              <Button
+                variant="outlined"
+                disabled={
+                  !selectedWarehouse ||
+                  invalidDateRange ||
+                  loading ||
+                  !analytics
+                }
+                sx={{
+                  height: 40,
+                  minWidth: 125,
+                  px: 1.8,
+
+                  textTransform: "none",
+                  fontWeight: 700,
+                  borderRadius: "8px",
+
+                  borderColor: "rgba(132,204,22,0.35)",
+                  color: "#84cc16",
+
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+
+                  "&:hover": {
+                    borderColor: "#84cc16",
+                    bgcolor: "rgba(132,204,22,0.08)",
+                  },
+                }}
+                onClick={downloadPDF}
+              >
+                Download PDF
+              </Button>
             </Stack>
-          </Grid>
-
-          {/* APPLY */}
-
-          <Grid item xs={12} md={1}>
-            <Button
-              fullWidth
-              variant="contained"
-              startIcon={<SearchIcon />}
-              disabled={!selectedWarehouse || invalidDateRange || loading}
-              sx={{
-                height: 40,
-
-                textTransform: "none",
-
-                fontWeight: 700,
-
-                borderRadius: "8px",
-
-                bgcolor: colors.greenBright,
-
-                color: "#06120d",
-
-                "&:hover": {
-                  bgcolor: "#16a34a",
-                },
-              }}
-              onClick={() => {
-                setPage(1);
-
-                loadAnalytics(1);
-              }}
-            >
-              Apply
-            </Button>
           </Grid>
         </Grid>
       </Card>
@@ -1096,15 +1313,16 @@ const HistoryAnalysisScreen = () => {
                   />
 
                   <XAxis
-                    dataKey="time"
+                    dataKey="dateTime"
                     tick={{
                       fill: "#8b9b94",
-                      fontSize: 11,
+                      fontSize: 10,
                     }}
                     axisLine={{
                       stroke: "rgba(255,255,255,0.1)",
                     }}
                     tickLine={false}
+                    tickMargin={8}
                   />
 
                   <YAxis
@@ -1119,13 +1337,22 @@ const HistoryAnalysisScreen = () => {
                   <Tooltip
                     contentStyle={{
                       background: "#10251e",
-
                       border: "1px solid rgba(132,204,22,0.25)",
-
                       borderRadius: 8,
-
                       color: "#fff",
                     }}
+                    labelStyle={{
+                      color: "#fff",
+                      fontWeight: 700,
+                    }}
+                    labelFormatter={(_, payload) => {
+                      return payload?.[0]?.payload?.dateTime || "";
+                    }}
+                    formatter={(value) =>
+                      activeParameter === "temperature"
+                        ? [`${Number(value ?? 0).toFixed(1)} °C`, "Temperature"]
+                        : [`${Number(value ?? 0).toFixed(1)} %`, "Humidity"]
+                    }
                   />
 
                   {activeParameter === "temperature" ? (
