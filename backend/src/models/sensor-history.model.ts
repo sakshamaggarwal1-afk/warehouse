@@ -1,33 +1,54 @@
-import mongoose from 'mongoose'
+import mongoose from "mongoose";
 
-const sensorHistorySchema =
-  new mongoose.Schema(
-    {
-      sensorId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Sensor',
-      },
-
-      warehouseId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Warehouse',
-      },
-
-      temperature: Number,
-
-      humidity: Number,
-
-      createdAt: {
-        type: Date,
-        default: Date.now,
-      },
+const sensorHistorySchema = new mongoose.Schema(
+  {
+    sensorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Sensor",
+      required: true,
+      index: true,
     },
-    {
-      timestamps: true,
-    }
-  )
 
-export default mongoose.model(
-  'SensorHistory',
-  sensorHistorySchema
-)
+    warehouseId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Warehouse",
+      required: true,
+      index: true,
+    },
+
+    temperature: {
+      type: Number,
+      required: true,
+    },
+
+    humidity: {
+      type: Number,
+      required: true,
+    },
+
+    createdAt: {
+      type: Date,
+      default: Date.now,
+      index: true,
+    },
+  },
+  {
+    timestamps: true,
+  },
+);
+
+sensorHistorySchema.index({
+  warehouseId: 1,
+  sensorId: 1,
+  createdAt: 1,
+});
+
+/*
+ * Useful for sensor-specific history
+ */
+sensorHistorySchema.index({
+  sensorId: 1,
+  createdAt: 1,
+});
+
+export default mongoose.model("SensorHistory", sensorHistorySchema);

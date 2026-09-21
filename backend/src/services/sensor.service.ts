@@ -45,15 +45,19 @@ export const updateSensorService = async (
 
   await sensor.save();
   await sensor.populate("warehouseId");
-  await SensorHistory.create({
-    sensorId: sensor._id,
+  if (sensor.warehouseId) {
+    await SensorHistory.create({
+      sensorId: sensor._id,
 
-    warehouseId: (sensor.warehouseId as any)?._id,
+      warehouseId: (sensor.warehouseId as any)._id,
 
-    temperature: sensor.currentTemperature,
+      temperature: sensor.currentTemperature ?? 0,
 
-    humidity: sensor.currentHumidity,
-  });
+      humidity: sensor.currentHumidity ?? 0,
+
+      createdAt: new Date(),
+    });
+  }
 
   const alerts: any[] = [];
 
