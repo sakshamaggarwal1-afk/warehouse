@@ -38,6 +38,7 @@ import { useEffect } from "react";
 import { toast } from "react-toastify";
 import { API_ERROR_EVENT } from "./services/apis/api-error-events";
 import HistoryAnalysisScreen from "./pages/HistoryAnalysisScreen";
+import MasterDash from "./pages/maasterdash";
 import WarehouseManagement from "./pages/WarehouseManagement/WarehouseManagement";
 import SimManagement from "./pages/SimManagement/SimManagement";
 import DeviceSimMapping from "./pages/DeviceSimMapping/DeviceSimMapping";
@@ -669,6 +670,7 @@ function App() {
                 path="/analytics-dashboard"
                 element={<AnalyticsDashboard />}
               />
+              <Route path="/master-dashboard" element={<MasterDash />} />
               <Route
                 path="/history-analysis"
                 element={<HistoryAnalysisScreen />}
